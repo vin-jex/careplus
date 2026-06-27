@@ -1,0 +1,48 @@
+# Never commit credentials or machine-specific config
+CREDENTIALS.md
+wp-config.php
+.env
+.claude
+
+# WordPress core — downloadable, not project work (only wp-content is ours)
+/wp-admin/
+/wp-includes/
+/wp-*.php
+/index.php
+/license.txt
+/readme.html
+/xmlrpc.php
+
+# WordPress runtime files
+wp-content/uploads/
+wp-content/upgrade/
+wp-content/cache/
+wp-content/backup*/
+wp-content/advanced-cache.php
+wp-content/object-cache.php
+
+# Default themes/plugins that ship with WordPress (keep only our custom work)
+wp-content/themes/twenty*/
+wp-content/plugins/hello.php
+wp-content/plugins/akismet/
+
+# Dependencies
+node_modules/
+vendor/
+
+# Logs & database dumps
+*.log
+*.sql
+*.sql.gz
+error_log
+debug.log
+
+# Editor / IDE
+.vscode/
+.idea/
+*.sublime-*
+
+# macOS
+.DS_Store
+.AppleDouble
+._*
