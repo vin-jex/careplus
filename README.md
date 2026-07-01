@@ -75,6 +75,32 @@ Harmless — a known WP-CLI issue on PHP 8.5. Ignore them.
 Run the command with more memory, e.g.:
 `php -d memory_limit=512M /opt/homebrew/bin/wp <command>`
 
+## Team Setup (after cloning from GitHub)
+
+The repo contains only our work (the plugin, docs, scripts) — WordPress core is
+not committed. To get a working site:
+
+1. Install PHP, MySQL, and WP-CLI (macOS: `brew install php mysql wp-cli`, then
+   `brew services start mysql`).
+2. Clone the repo, then download WordPress **into the same folder**:
+   `wp core download --skip-content` won't overwrite our files; or download from
+   wordpress.org and copy everything except `wp-content` in.
+3. Create a database and config:
+   `mysql -u root -e "CREATE DATABASE careplus"` then
+   `wp config create --dbname=careplus --dbuser=root --dbpass= --dbhost=127.0.0.1`
+4. Install the site:
+   `wp core install --url=http://localhost:8000 --title="CarePlus Hospital" --admin_user=admin --admin_password=<pick one> --admin_email=<yours> --skip-email`
+5. Activate the plugin (creates tables + roles automatically):
+   `wp plugin activate hospital-appointment-manager`
+6. Set permalinks: `wp rewrite structure '/%postname%/'`
+7. Run it: `wp server --host=localhost --port=8000`
+
+## API Documentation
+
+- Interactive (Swagger UI): http://localhost:8000/wp-content/plugins/hospital-appointment-manager/docs/index.html
+- Markdown reference: `wp-content/plugins/hospital-appointment-manager/API.md`
+- Shortcut base URL: `http://localhost:8000/api/…` (alias of `/wp-json/ham/v1/…`)
+
 ## Project Structure Notes
 
 - The custom **Hospital Appointment Manager** plugin (per the PRD) lives in
