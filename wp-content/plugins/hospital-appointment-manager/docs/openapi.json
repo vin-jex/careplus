@@ -1,0 +1,248 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CarePlus Hospital Appointment Manager API",
+    "description": "REST API for the CarePlus portals (admin, doctor, patient) and public site.\n\n**Auth:** same-origin JS sends header `X-WP-Nonce` (nonce action `wp_rest`) with the logged-in cookie; external clients use Basic Auth with a WordPress Application Password. Responses are automatically scoped to the caller's role.",
+    "version": "1.1.0"
+  },
+  "servers": [
+    { "url": "http://localhost:8000/api", "description": "Shortcut alias" },
+    { "url": "http://localhost:8000/wp-json/ham/v1", "description": "Canonical WordPress REST path" }
+  ],
+  "tags": [
+    { "name": "Stats" }, { "name": "Appointments" }, { "name": "Directory" },
+    { "name": "Availability" }, { "name": "Messages" }
+  ],
+  "paths": {
+    "/stats": {
+      "get": {
+        "tags": ["Stats"],
+        "summary": "Dashboard statistics (role-aware)",
+        "description": "Admin receives global stats; a doctor receives their own stats. Patients get 403.",
+        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
+        "responses": {
+          "200": {
+            "description": "Stats for the caller's role",
+            "content": { "application/json": { "examples": {
+              "admin": { "value": { "role": "admin", "stats": { "patients": 1248, "doctors": 18, "departments": 5, "appointments": 342, "pending": 14, "approved": 120, "today": 9, "this_month": 298 } } },
+              "doctor": { "value": { "role": "doctor", "doctor": { "id": 12, "name": "Dr. Sarah Johnson" }, "stats": { "today": 4, "pending": 2, "this_month": 27, "upcoming": 6 } } }
+            } } }
+          },
+          "403": { "description": "Not an admin or doctor" }
+        }
+      }
+    },
+    "/appointments": {
+      "get": {
+        "tags": ["Appointments"],
+        "summary": "List appointments (role-scoped)",
+        "description": "Admin: all appointments (all filters). Doctor: own only (`status`, `upcoming`). Patient: own only (no filters).",
+        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "$ref": "#/components/schemas/Status" } },
+          { "name": "date", "in": "query", "schema": { "type": "string", "format": "date" }, "description": "Admin only" },
+          { "name": "doctor_id", "in": "query", "schema": { "type": "integer" }, "description": "Admin only" },
+          { "name": "patient_id", "in": "query", "schema": { "type": "integer" }, "description": "Admin only" },
+          { "name": "upcoming", "in": "query", "schema": { "type": "boolean" }, "description": "Doctor only: today onward" }
+        ],
+        "responses": {
+          "200": { "description": "Appointments, newest date first", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Appointment" } } } } },
+          "401": { "description": "Not logged in" }
+        }
+      },
+      "post": {
+        "tags": ["Appointments"],
+        "summary": "Book an appointment (patient)",
+        "description": "Books for the logged-in user. The slot must be offered by the doctor's availability and still free. Sends confirmation emails.",
+        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["doctor_id", "date", "time", "reason"],
+            "properties": {
+              "doctor_id": { "type": "integer", "example": 12 },
+              "date": { "type": "string", "format": "date", "example": "2026-07-06" },
+              "time": { "type": "string", "example": "10:00" },
+              "reason": { "type": "string", "example": "Fever and cough" },
+              "type": { "type": "string", "example": "General Consultation" }
+            }
+          } } }
+        },
+        "responses": {
+          "201": { "description": "Created (status: pending)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Appointment" } } } },
+          "400": { "description": "Invalid doctor/date/time or slot no longer available" },
+          "401": { "description": "Not logged in" }
+        }
+      }
+    },
+    "/appointments/{id}": {
+      "patch": {
+        "tags": ["Appointments"],
+        "summary": "Change appointment status",
+        "description": "Admin: `approved`, `rejected`, `completed`, `cancelled`. Patient: `cancelled` only, on own pending/approved appointments. Triggers a status email to the patient.",
+        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["status"], "properties": { "status": { "$ref": "#/components/schemas/Status" } } } } }
+        },
+        "responses": {
+          "200": { "description": "Updated appointment", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Appointment" } } } },
+          "400": { "description": "Invalid status or appointment not found" },
+          "403": { "description": "Caller may not make this change" }
+        }
+      }
+    },
+    "/doctors": {
+      "get": {
+        "tags": ["Directory"],
+        "summary": "Public doctor directory",
+        "responses": { "200": { "description": "All published doctors", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Doctor" } } } } } }
+      }
+    },
+    "/departments": {
+      "get": {
+        "tags": ["Directory"],
+        "summary": "Public department directory",
+        "responses": { "200": { "description": "All departments", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Department" } } } } } }
+      }
+    },
+    "/slots": {
+      "get": {
+        "tags": ["Availability"],
+        "summary": "Free time slots for a doctor on a date",
+        "description": "30-minute start times within the doctor's working hours, excluding booked (pending/approved) and past slots.",
+        "parameters": [
+          { "name": "doctor_id", "in": "query", "required": true, "schema": { "type": "integer" } },
+          { "name": "date", "in": "query", "required": true, "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": {
+          "200": { "description": "Available slots", "content": { "application/json": { "example": { "doctor_id": 12, "date": "2026-07-06", "slots": ["09:30", "10:30", "11:00"] } } } },
+          "400": { "description": "Missing doctor_id or bad date format" }
+        }
+      }
+    },
+    "/availability": {
+      "get": {
+        "tags": ["Availability"],
+        "summary": "Weekly schedule for a doctor",
+        "description": "Public with `doctor_id`; a logged-in doctor may omit it to get their own. Days off have null start/end.",
+        "parameters": [{ "name": "doctor_id", "in": "query", "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Seven-day schedule", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Schedule" } } } } }
+      },
+      "put": {
+        "tags": ["Availability"],
+        "summary": "Replace a doctor's weekly schedule",
+        "description": "Doctors update their own schedule; admins may pass `doctor_id` to edit any. Omitted weekdays become unavailable.",
+        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["schedule"],
+            "properties": {
+              "doctor_id": { "type": "integer", "description": "Admin only" },
+              "schedule": { "type": "array", "items": { "type": "object", "properties": {
+                "weekday": { "type": "integer", "minimum": 0, "maximum": 6, "description": "0 = Sunday … 6 = Saturday" },
+                "start": { "type": "string", "example": "09:00" },
+                "end": { "type": "string", "example": "16:00" }
+              } } }
+            }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "The saved schedule", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Schedule" } } } },
+          "403": { "description": "Not a doctor/admin, or account not linked to a doctor profile" }
+        }
+      }
+    },
+    "/messages": {
+      "post": {
+        "tags": ["Messages"],
+        "summary": "Submit a contact message (public)",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["name", "email", "message"],
+            "properties": {
+              "name": { "type": "string" }, "email": { "type": "string", "format": "email" },
+              "phone": { "type": "string" }, "subject": { "type": "string" }, "message": { "type": "string" }
+            }
+          } } }
+        },
+        "responses": {
+          "201": { "description": "Stored for admin review", "content": { "application/json": { "example": { "id": 1, "received": true } } } },
+          "400": { "description": "Missing name, valid email, or message" }
+        }
+      },
+      "get": {
+        "tags": ["Messages"],
+        "summary": "Contact inbox (admin)",
+        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
+        "responses": {
+          "200": { "description": "Messages, newest first" },
+          "403": { "description": "Admins only" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "cookieNonce": { "type": "apiKey", "in": "header", "name": "X-WP-Nonce", "description": "WordPress REST nonce (action 'wp_rest') sent with the logged-in cookie" },
+      "appPassword": { "type": "http", "scheme": "basic", "description": "WordPress Application Password" }
+    },
+    "schemas": {
+      "Status": { "type": "string", "enum": ["pending", "approved", "rejected", "cancelled", "completed"] },
+      "Appointment": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 2 },
+          "reference": { "type": "string", "example": "APT-26-002" },
+          "patient": { "type": "object", "properties": { "id": { "type": "integer" }, "name": { "type": "string", "example": "Pat Jones" } } },
+          "doctor": { "type": "object", "properties": { "id": { "type": "integer" }, "name": { "type": "string", "example": "Dr. Sarah Johnson" } } },
+          "department": { "type": "object", "nullable": true, "properties": { "id": { "type": "integer" }, "name": { "type": "string", "example": "Pediatrics" } } },
+          "date": { "type": "string", "format": "date" },
+          "time": { "type": "string", "example": "10:00" },
+          "type": { "type": "string", "example": "General Consultation" },
+          "reason": { "type": "string" },
+          "status": { "$ref": "#/components/schemas/Status" },
+          "created_at": { "type": "string", "example": "2026-06-25 05:36:33" }
+        }
+      },
+      "Doctor": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 12 },
+          "name": { "type": "string", "example": "Dr. Sarah Johnson" },
+          "bio": { "type": "string" },
+          "specialty": { "type": "string", "example": "Pediatrician" },
+          "qualification": { "type": "string", "example": "MBBS, MD (Pediatrics)" },
+          "departments": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" }, "name": { "type": "string" } } } },
+          "photo": { "type": "string", "nullable": true },
+          "link": { "type": "string" }
+        }
+      },
+      "Department": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" }, "name": { "type": "string", "example": "Pediatrics" },
+          "description": { "type": "string" }, "head": { "type": "string" },
+          "doctors": { "type": "integer", "description": "Number of doctors in this department" }
+        }
+      },
+      "Schedule": {
+        "type": "object",
+        "properties": {
+          "doctor_id": { "type": "integer" },
+          "schedule": { "type": "array", "items": { "type": "object", "properties": {
+            "weekday": { "type": "integer" }, "day": { "type": "string", "example": "Monday" },
+            "start": { "type": "string", "nullable": true, "example": "09:00" },
+            "end": { "type": "string", "nullable": true, "example": "16:00" }
+          } } }
+        }
+      }
+    }
+  }
+}
