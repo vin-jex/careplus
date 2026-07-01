@@ -1,0 +1,82 @@
+/* Minimal styling for Hospital Appointment Manager front-end. */
+
+.ham-form p {
+	margin: 0 0 1em;
+}
+.ham-form label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 0.25em;
+}
+.ham-form input[type="text"],
+.ham-form input[type="email"],
+.ham-form input[type="date"],
+.ham-form input[type="time"],
+.ham-form select,
+.ham-form textarea {
+	width: 100%;
+	max-width: 420px;
+	padding: 0.5em;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+}
+.ham-button {
+	background: #2271b1;
+	color: #fff;
+	border: 0;
+	border-radius: 4px;
+	padding: 0.6em 1.4em;
+	cursor: pointer;
+	font-size: 1em;
+}
+.ham-button:hover {
+	background: #135e96;
+}
+
+.ham-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin: 1em 0;
+}
+.ham-table th,
+.ham-table td {
+	border: 1px solid #ddd;
+	padding: 0.5em 0.75em;
+	text-align: left;
+}
+.ham-table th {
+	background: #f6f7f7;
+}
+
+.ham-notice {
+	padding: 0.75em 1em;
+	border-radius: 4px;
+	background: #f0f6fc;
+	border-left: 4px solid #2271b1;
+	margin: 1em 0;
+}
+.ham-notice-ok {
+	background: #edfaef;
+	border-left-color: #00a32a;
+}
+.ham-notice-err {
+	background: #fcf0f1;
+	border-left-color: #d63638;
+}
+
+.ham-status {
+	padding: 0.15em 0.6em;
+	border-radius: 10px;
+	font-size: 0.85em;
+	background: #f0f0f1;
+}
+.ham-status-pending   { background: #fcf9e8; color: #996800; }
+.ham-status-approved  { background: #edfaef; color: #00753c; }
+.ham-status-rejected  { background: #fcf0f1; color: #b32d2e; }
+.ham-status-cancelled { background: #f0f0f1; color: #646970; }
+.ham-status-completed { background: #f0f6fc; color: #135e96; }
+
+.ham-hint {
+	color: #646970;
+	font-size: 0.9em;
+}
