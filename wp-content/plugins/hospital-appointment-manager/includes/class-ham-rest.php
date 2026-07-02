@@ -27,7 +27,24 @@ class HAM_REST {
 
 	public static function init() {
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
+		add_action( 'rest_api_init', array( __CLASS__, 'cors_headers' ) );
 		add_action( 'init', array( __CLASS__, 'url_shortcut' ) );
+	}
+
+	/**
+	 * Allow the API to be called from outside the site (a plain HTML file opened via
+	 * file://, a dev server on a different port, Postman, etc.) during frontend work.
+	 * GET requests are opened to any origin; state-changing requests still require the
+	 * usual nonce/auth checks in each endpoint, so this doesn't weaken write access.
+	 */
+	public static function cors_headers() {
+		remove_filter( 'rest_pre_serve_request', 'rest_send_cors_headers' );
+		add_filter( 'rest_pre_serve_request', function ( $value ) {
+			header( 'Access-Control-Allow-Origin: *' );
+			header( 'Access-Control-Allow-Methods: GET, POST, PATCH, PUT, DELETE, OPTIONS' );
+			header( 'Access-Control-Allow-Headers: X-WP-Nonce, Content-Type, Authorization' );
+			return $value;
+		} );
 	}
 
 	/** Friendly alias: /api/<endpoint> → /wp-json/ham/v1/<endpoint>. */
