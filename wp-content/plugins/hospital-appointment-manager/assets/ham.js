@@ -72,3 +72,37 @@
 	doctorSelect.addEventListener('change', loadSlots);
 	dateInput.addEventListener('change', loadSlots);
 })();
+
+/* Doctors directory: [ham_doctors_list] shortcode, fetched from the same-origin REST API. */
+(function () {
+	'use strict';
+
+	var status = document.getElementById('ham-doctors-status');
+	var grid = document.getElementById('ham-doctors-grid');
+	if (!grid) {
+		return;
+	}
+
+	fetch(hamData.restBase + 'doctors')
+		.then(function (response) { return response.json(); })
+		.then(function (doctors) {
+			if (status) {
+				status.remove();
+			}
+			doctors.forEach(function (doctor) {
+				var departments = doctor.departments.map(function (d) { return d.name; }).join(', ');
+				var card = document.createElement('div');
+				card.className = 'ham-doctor-card';
+				card.innerHTML = '<h3>' + doctor.name + '</h3>'
+					+ '<div class="ham-doctor-specialty">' + (doctor.specialty || 'General Practice') + '</div>'
+					+ '<p>' + (doctor.qualification || '') + '</p>'
+					+ (departments ? '<span class="ham-doctor-dept">' + departments + '</span>' : '');
+				grid.appendChild(card);
+			});
+		})
+		.catch(function () {
+			if (status) {
+				status.textContent = 'Could not load doctors right now.';
+			}
+		});
+})();

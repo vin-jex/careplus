@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   [ham_my_appointments] - patient's appointment history + cancel
  *   [ham_doctor_panel]    - doctor's upcoming appointments + availability editor
  *   [ham_contact_form]    - visitor contact form
+ *   [ham_doctors_list]    - doctor directory, rendered client-side from the REST API
  */
 class HAM_Public {
 
@@ -17,6 +18,7 @@ class HAM_Public {
 		add_shortcode( 'ham_my_appointments', array( __CLASS__, 'my_appointments' ) );
 		add_shortcode( 'ham_doctor_panel', array( __CLASS__, 'doctor_panel' ) );
 		add_shortcode( 'ham_contact_form', array( __CLASS__, 'contact_form' ) );
+		add_shortcode( 'ham_doctors_list', array( __CLASS__, 'doctors_list' ) );
 
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'wp_ajax_ham_get_slots', array( __CLASS__, 'ajax_get_slots' ) );
@@ -32,8 +34,9 @@ class HAM_Public {
 		wp_enqueue_style( 'ham', HAM_PLUGIN_URL . 'assets/ham.css', array(), HAM_VERSION );
 		wp_enqueue_script( 'ham', HAM_PLUGIN_URL . 'assets/ham.js', array(), HAM_VERSION, true );
 		wp_localize_script( 'ham', 'hamData', array(
-			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-			'nonce'   => wp_create_nonce( 'ham_slots' ),
+			'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
+			'restBase' => rest_url( 'ham/v1/' ),
+			'nonce'    => wp_create_nonce( 'ham_slots' ),
 		) );
 	}
 
@@ -349,5 +352,12 @@ class HAM_Public {
 			self::redirect_back( 'error', $result->get_error_message() );
 		}
 		self::redirect_back( 'sent' );
+	}
+
+	/* ---------- Doctors directory (client-side, same-origin fetch of the REST API) ---------- */
+
+	public static function doctors_list() {
+		return '<p class="ham-doctors-status" id="ham-doctors-status">Loading…</p>'
+			. '<div class="ham-doctors-grid" id="ham-doctors-grid"></div>';
 	}
 }
