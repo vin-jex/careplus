@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HAM_VERSION', '1.1.0' );
+define( 'HAM_VERSION', '1.2.0' );
 define( 'HAM_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'HAM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'HAM_SLOT_MINUTES', 30 );
@@ -40,9 +40,10 @@ function ham_init() {
 	HAM_Public::init();
 	HAM_REST::init();
 
-	// Apply schema changes when the plugin is updated in place (activation hook won't re-fire).
+	// Apply schema/setup changes when the plugin is updated in place (activation hook won't re-fire).
 	if ( get_option( 'ham_db_version' ) !== HAM_VERSION ) {
 		HAM_Install::create_tables();
+		HAM_Install::ensure_pages();
 		update_option( 'ham_db_version', HAM_VERSION );
 	}
 }

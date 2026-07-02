@@ -11,6 +11,7 @@ class HAM_Install {
 	public static function activate() {
 		self::create_tables();
 		self::create_roles();
+		self::ensure_pages();
 
 		// Patients must be able to self-register (PRD: Authentication System).
 		update_option( 'users_can_register', 1 );
@@ -77,6 +78,35 @@ class HAM_Install {
 		$admin = get_role( 'administrator' );
 		if ( $admin ) {
 			$admin->add_cap( 'ham_manage' );
+		}
+	}
+
+	/**
+	 * Creates the plugin's standard front-end pages if they don't already exist
+	 * (matched by slug). Never edits or deletes an existing page, so it's safe to
+	 * run on every deploy, including on a live site with real content already on it.
+	 */
+	public static function ensure_pages() {
+		$pages = array(
+			'book-appointment'  => array( 'Book Appointment', '[ham_booking_form]' ),
+			'my-appointments'   => array( 'My Appointments', '[ham_my_appointments]' ),
+			'doctor-panel'      => array( 'Doctor Panel', '[ham_doctor_panel]' ),
+			'contact-us'        => array( 'Contact Us', '[ham_contact_form]' ),
+			'our-doctors'       => array( 'Our Doctors', '[ham_doctors_list]' ),
+		);
+
+		foreach ( $pages as $slug => $page ) {
+			if ( get_page_by_path( $slug ) ) {
+				continue;
+			}
+			list( $title, $content ) = $page;
+			wp_insert_post( array(
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_title'   => $title,
+				'post_name'    => $slug,
+				'post_content' => $content,
+			) );
 		}
 	}
 }
