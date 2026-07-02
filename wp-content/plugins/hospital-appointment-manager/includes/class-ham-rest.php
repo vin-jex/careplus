@@ -63,16 +63,87 @@ class HAM_REST {
 			'permission_callback' => 'is_user_logged_in',
 		) );
 
+		$admin_only = function () {
+			return current_user_can( 'ham_manage' );
+		};
+
 		register_rest_route( self::NS, '/doctors', array(
-			'methods'             => 'GET',
-			'callback'            => array( __CLASS__, 'get_doctors' ),
-			'permission_callback' => '__return_true',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( __CLASS__, 'get_doctors' ),
+				'permission_callback' => '__return_true',
+			),
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'create_doctor' ),
+				'permission_callback' => $admin_only,
+			),
+		) );
+
+		register_rest_route( self::NS, '/doctors/(?P<id>\d+)', array(
+			array(
+				'methods'             => 'PATCH',
+				'callback'            => array( __CLASS__, 'update_doctor' ),
+				'permission_callback' => $admin_only,
+			),
+			array(
+				'methods'             => 'DELETE',
+				'callback'            => array( __CLASS__, 'delete_doctor' ),
+				'permission_callback' => $admin_only,
+			),
 		) );
 
 		register_rest_route( self::NS, '/departments', array(
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( __CLASS__, 'get_departments' ),
+				'permission_callback' => '__return_true',
+			),
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'create_department' ),
+				'permission_callback' => $admin_only,
+			),
+		) );
+
+		register_rest_route( self::NS, '/departments/(?P<id>\d+)', array(
+			array(
+				'methods'             => 'PATCH',
+				'callback'            => array( __CLASS__, 'update_department' ),
+				'permission_callback' => $admin_only,
+			),
+			array(
+				'methods'             => 'DELETE',
+				'callback'            => array( __CLASS__, 'delete_department' ),
+				'permission_callback' => $admin_only,
+			),
+		) );
+
+		register_rest_route( self::NS, '/patients', array(
 			'methods'             => 'GET',
-			'callback'            => array( __CLASS__, 'get_departments' ),
-			'permission_callback' => '__return_true',
+			'callback'            => array( __CLASS__, 'get_patients' ),
+			'permission_callback' => function () {
+				return current_user_can( 'ham_manage' ) || current_user_can( 'ham_doctor' );
+			},
+		) );
+
+		register_rest_route( self::NS, '/me', array(
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( __CLASS__, 'get_me' ),
+				'permission_callback' => 'is_user_logged_in',
+			),
+			array(
+				'methods'             => 'PUT, PATCH',
+				'callback'            => array( __CLASS__, 'update_me' ),
+				'permission_callback' => 'is_user_logged_in',
+			),
+		) );
+
+		register_rest_route( self::NS, '/reports', array(
+			'methods'             => 'GET',
+			'callback'            => array( __CLASS__, 'get_reports' ),
+			'permission_callback' => $admin_only,
 		) );
 
 		register_rest_route( self::NS, '/slots', array(
@@ -166,8 +237,19 @@ class HAM_REST {
 	public static function get_appointments( WP_REST_Request $request ) {
 		$args = array();
 
+		// Everyone may narrow by status and time direction; admin gets extra filters.
+		if ( $request->get_param( 'status' ) ) {
+			$args['status'] = sanitize_key( $request->get_param( 'status' ) );
+		}
+		if ( $request->get_param( 'upcoming' ) ) {
+			$args['upcoming'] = true;
+		}
+		if ( $request->get_param( 'past' ) ) {
+			$args['past'] = true;
+		}
+
 		if ( current_user_can( 'ham_manage' ) ) {
-			foreach ( array( 'status', 'date', 'doctor_id', 'patient_id' ) as $filter ) {
+			foreach ( array( 'date', 'doctor_id', 'patient_id' ) as $filter ) {
 				if ( $request->get_param( $filter ) ) {
 					$args[ $filter ] = sanitize_text_field( $request->get_param( $filter ) );
 				}
@@ -178,12 +260,6 @@ class HAM_REST {
 				return $doctor;
 			}
 			$args['doctor_id'] = $doctor->ID;
-			if ( $request->get_param( 'status' ) ) {
-				$args['status'] = sanitize_key( $request->get_param( 'status' ) );
-			}
-			if ( $request->get_param( 'upcoming' ) ) {
-				$args['upcoming'] = true;
-			}
 		} else {
 			$args['patient_id'] = get_current_user_id();
 		}
@@ -220,24 +296,97 @@ class HAM_REST {
 		return self::shape_appointment( HAM_Appointments::get( $id ) );
 	}
 
+	private static function shape_doctor( $doctor ) {
+		$terms = wp_get_post_terms( $doctor->ID, 'ham_department' );
+		return array(
+			'id'            => $doctor->ID,
+			'name'          => $doctor->post_title,
+			'bio'           => wp_strip_all_tags( $doctor->post_content ),
+			'email'         => get_post_meta( $doctor->ID, '_ham_email', true ),
+			'phone'         => get_post_meta( $doctor->ID, '_ham_phone', true ),
+			'specialty'     => get_post_meta( $doctor->ID, '_ham_specialty', true ),
+			'qualification' => get_post_meta( $doctor->ID, '_ham_qualification', true ),
+			'user_id'       => (int) get_post_meta( $doctor->ID, '_ham_user_id', true ) ?: null,
+			'departments'   => is_wp_error( $terms ) ? array() : array_map( function ( $term ) {
+				return array( 'id' => $term->term_id, 'name' => $term->name );
+			}, $terms ),
+			'photo'         => get_the_post_thumbnail_url( $doctor->ID, 'medium' ) ?: null,
+			'link'          => get_permalink( $doctor->ID ),
+		);
+	}
+
 	public static function get_doctors() {
 		$doctors = get_posts( array( 'post_type' => 'ham_doctor', 'numberposts' => -1, 'post_status' => 'publish' ) );
+		return array_map( array( __CLASS__, 'shape_doctor' ), $doctors );
+	}
 
-		return array_map( function ( $doctor ) {
-			$terms = wp_get_post_terms( $doctor->ID, 'ham_department' );
-			return array(
-				'id'            => $doctor->ID,
-				'name'          => $doctor->post_title,
-				'bio'           => wp_strip_all_tags( $doctor->post_content ),
-				'specialty'     => get_post_meta( $doctor->ID, '_ham_specialty', true ),
-				'qualification' => get_post_meta( $doctor->ID, '_ham_qualification', true ),
-				'departments'   => is_wp_error( $terms ) ? array() : array_map( function ( $term ) {
-					return array( 'id' => $term->term_id, 'name' => $term->name );
-				}, $terms ),
-				'photo'         => get_the_post_thumbnail_url( $doctor->ID, 'medium' ) ?: null,
-				'link'          => get_permalink( $doctor->ID ),
-			);
-		}, $doctors );
+	public static function create_doctor( WP_REST_Request $request ) {
+		$name = sanitize_text_field( (string) $request->get_param( 'name' ) );
+		if ( ! $name ) {
+			return new WP_Error( 'ham_bad_request', 'name is required.', array( 'status' => 400 ) );
+		}
+		$id = wp_insert_post( array(
+			'post_type'    => 'ham_doctor',
+			'post_status'  => 'publish',
+			'post_title'   => $name,
+			'post_content' => wp_kses_post( (string) $request->get_param( 'bio' ) ),
+		), true );
+		if ( is_wp_error( $id ) ) {
+			return $id;
+		}
+		self::apply_doctor_fields( $id, $request );
+		return new WP_REST_Response( self::shape_doctor( get_post( $id ) ), 201 );
+	}
+
+	public static function update_doctor( WP_REST_Request $request ) {
+		$id = absint( $request['id'] );
+		if ( get_post_type( $id ) !== 'ham_doctor' ) {
+			return new WP_Error( 'ham_not_found', 'Doctor not found.', array( 'status' => 404 ) );
+		}
+		$update = array( 'ID' => $id );
+		if ( null !== $request->get_param( 'name' ) ) {
+			$update['post_title'] = sanitize_text_field( (string) $request->get_param( 'name' ) );
+		}
+		if ( null !== $request->get_param( 'bio' ) ) {
+			$update['post_content'] = wp_kses_post( (string) $request->get_param( 'bio' ) );
+		}
+		wp_update_post( $update );
+		self::apply_doctor_fields( $id, $request );
+		return self::shape_doctor( get_post( $id ) );
+	}
+
+	public static function delete_doctor( WP_REST_Request $request ) {
+		$id = absint( $request['id'] );
+		if ( get_post_type( $id ) !== 'ham_doctor' ) {
+			return new WP_Error( 'ham_not_found', 'Doctor not found.', array( 'status' => 404 ) );
+		}
+		wp_trash_post( $id );
+		return array( 'deleted' => true, 'id' => $id );
+	}
+
+	/** Shared meta/term handling for doctor create + update. */
+	private static function apply_doctor_fields( $id, WP_REST_Request $request ) {
+		$meta_map = array(
+			'email'         => '_ham_email',
+			'phone'         => '_ham_phone',
+			'qualification' => '_ham_qualification',
+			'specialty'     => '_ham_specialty',
+		);
+		foreach ( $meta_map as $param => $key ) {
+			if ( null !== $request->get_param( $param ) ) {
+				$value = 'email' === $param
+					? sanitize_email( (string) $request->get_param( $param ) )
+					: sanitize_text_field( (string) $request->get_param( $param ) );
+				update_post_meta( $id, $key, $value );
+			}
+		}
+		if ( null !== $request->get_param( 'user_id' ) ) {
+			update_post_meta( $id, '_ham_user_id', absint( $request->get_param( 'user_id' ) ) );
+		}
+		if ( null !== $request->get_param( 'departments' ) ) {
+			$term_ids = array_map( 'absint', (array) $request->get_param( 'departments' ) );
+			wp_set_post_terms( $id, $term_ids, 'ham_department' );
+		}
 	}
 
 	public static function get_departments() {
@@ -344,6 +493,204 @@ class HAM_REST {
 			return $result;
 		}
 		return new WP_REST_Response( array( 'id' => $result, 'received' => true ), 201 );
+	}
+
+	/* ---------- Departments CRUD (admin) ---------- */
+
+	private static function shape_department( $term ) {
+		return array(
+			'id'          => $term->term_id,
+			'name'        => $term->name,
+			'description' => $term->description,
+			'head'        => get_term_meta( $term->term_id, 'ham_dept_head', true ),
+			'doctors'     => (int) $term->count,
+		);
+	}
+
+	public static function create_department( WP_REST_Request $request ) {
+		$name = sanitize_text_field( (string) $request->get_param( 'name' ) );
+		if ( ! $name ) {
+			return new WP_Error( 'ham_bad_request', 'name is required.', array( 'status' => 400 ) );
+		}
+		$result = wp_insert_term( $name, 'ham_department', array(
+			'description' => sanitize_textarea_field( (string) $request->get_param( 'description' ) ),
+		) );
+		if ( is_wp_error( $result ) ) {
+			$result->add_data( array( 'status' => 400 ) );
+			return $result;
+		}
+		if ( $request->get_param( 'head' ) ) {
+			update_term_meta( $result['term_id'], 'ham_dept_head', sanitize_text_field( (string) $request->get_param( 'head' ) ) );
+		}
+		return new WP_REST_Response( self::shape_department( get_term( $result['term_id'], 'ham_department' ) ), 201 );
+	}
+
+	public static function update_department( WP_REST_Request $request ) {
+		$id   = absint( $request['id'] );
+		$term = get_term( $id, 'ham_department' );
+		if ( ! $term || is_wp_error( $term ) ) {
+			return new WP_Error( 'ham_not_found', 'Department not found.', array( 'status' => 404 ) );
+		}
+		$update = array();
+		if ( null !== $request->get_param( 'name' ) ) {
+			$update['name'] = sanitize_text_field( (string) $request->get_param( 'name' ) );
+		}
+		if ( null !== $request->get_param( 'description' ) ) {
+			$update['description'] = sanitize_textarea_field( (string) $request->get_param( 'description' ) );
+		}
+		if ( $update ) {
+			wp_update_term( $id, 'ham_department', $update );
+		}
+		if ( null !== $request->get_param( 'head' ) ) {
+			update_term_meta( $id, 'ham_dept_head', sanitize_text_field( (string) $request->get_param( 'head' ) ) );
+		}
+		return self::shape_department( get_term( $id, 'ham_department' ) );
+	}
+
+	public static function delete_department( WP_REST_Request $request ) {
+		$id   = absint( $request['id'] );
+		$term = get_term( $id, 'ham_department' );
+		if ( ! $term || is_wp_error( $term ) ) {
+			return new WP_Error( 'ham_not_found', 'Department not found.', array( 'status' => 404 ) );
+		}
+		wp_delete_term( $id, 'ham_department' );
+		return array( 'deleted' => true, 'id' => $id );
+	}
+
+	/* ---------- Patients (admin: all; doctor: own) ---------- */
+
+	public static function get_patients( WP_REST_Request $request ) {
+		global $wpdb;
+		$t = $wpdb->prefix . 'ham_appointments';
+
+		if ( current_user_can( 'ham_manage' ) ) {
+			$query = array( 'role' => 'patient', 'orderby' => 'registered', 'order' => 'DESC' );
+			if ( $request->get_param( 'search' ) ) {
+				$query['search']         = '*' . sanitize_text_field( $request->get_param( 'search' ) ) . '*';
+				$query['search_columns'] = array( 'user_login', 'user_email', 'display_name' );
+			}
+			$users = get_users( $query );
+		} else {
+			$doctor = self::doctor_profile_or_error( get_current_user_id() );
+			if ( is_wp_error( $doctor ) ) {
+				return $doctor;
+			}
+			$ids   = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT patient_id FROM $t WHERE doctor_id = %d", $doctor->ID ) );
+			$users = $ids ? get_users( array( 'include' => array_map( 'intval', $ids ) ) ) : array();
+		}
+
+		return array_map( function ( $user ) use ( $wpdb, $t ) {
+			$last = $wpdb->get_row( $wpdb->prepare(
+				"SELECT COUNT(*) total, MAX(appointment_date) last_date FROM $t WHERE patient_id = %d",
+				$user->ID
+			) );
+			return array(
+				'id'           => $user->ID,
+				'name'         => $user->display_name,
+				'email'        => $user->user_email,
+				'registered'   => $user->user_registered,
+				'appointments' => (int) $last->total,
+				'last_visit'   => $last->last_date,
+			);
+		}, $users );
+	}
+
+	/* ---------- Profile / settings ---------- */
+
+	public static function get_me() {
+		// Not wp_get_current_user(): its instance goes stale after wp_update_user() in the same request.
+		$user   = get_userdata( get_current_user_id() );
+		$doctor = HAM_Post_Types::get_doctor_for_user( $user->ID );
+		return array(
+			'id'             => $user->ID,
+			'name'           => $user->display_name,
+			'email'          => $user->user_email,
+			'role'           => $user->roles ? $user->roles[0] : null,
+			'registered'     => $user->user_registered,
+			'doctor_profile' => $doctor ? self::shape_doctor( $doctor ) : null,
+		);
+	}
+
+	public static function update_me( WP_REST_Request $request ) {
+		$user   = wp_get_current_user();
+		$update = array( 'ID' => $user->ID );
+
+		if ( $request->get_param( 'name' ) ) {
+			$update['display_name'] = sanitize_text_field( (string) $request->get_param( 'name' ) );
+		}
+		if ( $request->get_param( 'email' ) ) {
+			$email = sanitize_email( (string) $request->get_param( 'email' ) );
+			if ( ! is_email( $email ) || ( email_exists( $email ) && email_exists( $email ) !== $user->ID ) ) {
+				return new WP_Error( 'ham_bad_email', 'That email address is invalid or already in use.', array( 'status' => 400 ) );
+			}
+			$update['user_email'] = $email;
+		}
+		if ( $request->get_param( 'password' ) ) {
+			$password = (string) $request->get_param( 'password' );
+			if ( strlen( $password ) < 8 ) {
+				return new WP_Error( 'ham_weak_password', 'Password must be at least 8 characters.', array( 'status' => 400 ) );
+			}
+			$update['user_pass'] = $password;
+		}
+
+		$result = wp_update_user( $update );
+		if ( is_wp_error( $result ) ) {
+			$result->add_data( array( 'status' => 400 ) );
+			return $result;
+		}
+
+		// Doctors may edit their public profile card from settings.
+		$doctor = HAM_Post_Types::get_doctor_for_user( $user->ID );
+		if ( $doctor && current_user_can( 'ham_doctor' ) ) {
+			foreach ( array( 'phone' => '_ham_phone', 'specialty' => '_ham_specialty', 'qualification' => '_ham_qualification' ) as $param => $key ) {
+				if ( null !== $request->get_param( $param ) ) {
+					update_post_meta( $doctor->ID, $key, sanitize_text_field( (string) $request->get_param( $param ) ) );
+				}
+			}
+		}
+
+		return self::get_me();
+	}
+
+	/* ---------- Reports (admin) ---------- */
+
+	public static function get_reports() {
+		global $wpdb;
+		$t = $wpdb->prefix . 'ham_appointments';
+
+		$by_status = array();
+		foreach ( $wpdb->get_results( "SELECT status, COUNT(*) c FROM $t GROUP BY status" ) as $row ) {
+			$by_status[ $row->status ] = (int) $row->c;
+		}
+
+		$by_month = array_map( function ( $row ) {
+			return array( 'month' => $row->m, 'appointments' => (int) $row->c );
+		}, $wpdb->get_results( "SELECT DATE_FORMAT(appointment_date, '%Y-%m') m, COUNT(*) c FROM $t GROUP BY m ORDER BY m DESC LIMIT 12" ) );
+
+		$by_department = array_map( function ( $row ) {
+			$term = $row->department_id ? get_term( $row->department_id, 'ham_department' ) : null;
+			return array(
+				'id'           => (int) $row->department_id,
+				'name'         => ( $term && ! is_wp_error( $term ) ) ? $term->name : 'Unassigned',
+				'appointments' => (int) $row->c,
+			);
+		}, $wpdb->get_results( "SELECT department_id, COUNT(*) c FROM $t GROUP BY department_id ORDER BY c DESC" ) );
+
+		$by_doctor = array_map( function ( $row ) {
+			return array(
+				'id'           => (int) $row->doctor_id,
+				'name'         => get_the_title( $row->doctor_id ),
+				'appointments' => (int) $row->c,
+			);
+		}, $wpdb->get_results( "SELECT doctor_id, COUNT(*) c FROM $t GROUP BY doctor_id ORDER BY c DESC LIMIT 10" ) );
+
+		return array(
+			'totals'        => HAM_Appointments::stats(),
+			'by_status'     => $by_status,
+			'by_month'      => $by_month,
+			'by_department' => $by_department,
+			'by_doctor'     => $by_doctor,
+		);
 	}
 
 	public static function get_messages() {

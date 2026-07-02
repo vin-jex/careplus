@@ -129,6 +129,10 @@ class HAM_Appointments {
 			$where[]  = 'appointment_date >= %s';
 			$values[] = current_time( 'Y-m-d' );
 		}
+		if ( ! empty( $args['past'] ) ) {
+			$where[]  = 'appointment_date < %s';
+			$values[] = current_time( 'Y-m-d' );
+		}
 
 		$sql = 'SELECT * FROM ' . self::table() . ' WHERE ' . implode( ' AND ', $where )
 			. ' ORDER BY appointment_date DESC, appointment_time ASC LIMIT 500';
