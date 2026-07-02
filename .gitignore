@@ -30,10 +30,11 @@ wp-content/plugins/akismet/
 node_modules/
 vendor/
 
-# Logs & database dumps
+# Logs & database dumps (the shared seed is the one exception)
 *.log
 *.sql
 *.sql.gz
+!seed/careplus-seed.sql
 error_log
 debug.log
 

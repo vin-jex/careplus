@@ -95,6 +95,26 @@ not committed. To get a working site:
 6. Set permalinks: `wp rewrite structure '/%postname%/'`
 7. Run it: `wp server --host=localhost --port=8000`
 
+### Shortcut: import the shared database instead
+
+Steps 4–6 can be replaced by importing the seed data (sample doctor, departments,
+pages, test accounts — see `CREDENTIALS.md` conventions; test logins are
+`admin`, `dr.sarah`, `pat.jones`):
+
+```sh
+wp db import seed/careplus-seed.sql
+```
+
+The seed assumes the site runs at `http://localhost:8000`. If you use a different
+port/URL, fix it afterwards with:
+
+```sh
+wp search-replace 'http://localhost:8000' 'http://localhost:YOURPORT'
+```
+
+To update the seed after adding useful shared data: `wp db export seed/careplus-seed.sql`
+and commit it.
+
 ## API Documentation
 
 - Interactive (Swagger UI): http://localhost:8000/wp-content/plugins/hospital-appointment-manager/docs/index.html
