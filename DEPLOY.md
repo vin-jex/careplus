@@ -4,8 +4,8 @@ Everything browser-based - no terminal needed. Allow ~30 minutes.
 
 ## What you need before starting
 
-- The plugin zip: `deploy/hospital-appointment-manager.zip` (regenerate
-  it after plugin changes: it's just a zip of `wp-content/plugins/hospital-appointment-manager`)
+- The plugin zip: `deploy/hospital-appointment-manager.zip` (regenerate it after
+  plugin changes: it's just a zip of `wp-content/plugins/hospital-appointment-manager`)
 - The database seed: `seed/careplus-seed.sql`
 
 ## 1. Create the hosting account
@@ -31,8 +31,9 @@ Everything browser-based - no terminal needed. Allow ~30 minutes.
 
 1. Control Panel → **MySQL Databases** → open **phpMyAdmin** for the WordPress DB.
 2. **Import** tab → choose `seed/careplus-seed.sql` → Go.
-   - If it complains about "Unknown collation", use a MariaDB-compatible
-     seed export is a one-liner.
+   - If it complains about "Unknown collation", re-export the seed targeting
+     MariaDB's collation set (`wp db export --skip-plugins` or open the .sql file
+     and replace `utf8mb4_0900_ai_ci` with `utf8mb4_unicode_ci`).
 3. Still in phpMyAdmin: open the `wp_options` table and edit rows 1–2:
    - `siteurl` → `https://careplus.rf.gd` (your actual subdomain)
    - `home` → same value
