@@ -1,4 +1,4 @@
-# CarePlus Hospital — Local WordPress Site
+# CarePlus Hospital - Local WordPress Site
 
 Hospital Management Website for CarePlus Hospital, built on WordPress with a custom
 appointment management plugin (see the PRD for full requirements).
@@ -22,7 +22,7 @@ appointment management plugin (see the PRD for full requirements).
 2. Double-click **`Start CarePlus.command`**.
 3. A terminal window opens, starts everything, and your browser opens the admin
    login page automatically after a couple of seconds.
-4. **Keep that terminal window open** while you work — it *is* the web server.
+4. **Keep that terminal window open** while you work - it *is* the web server.
 
 **To stop the site:** click the terminal window and press `Ctrl+C`, or just close
 the window.
@@ -49,10 +49,10 @@ and normal); if you ever want to stop it too: `brew services stop mysql`.
 
 ## What's Installed (via Homebrew)
 
-- **PHP 8.5.7** — runs WordPress
-- **MySQL 9.3** — the database, runs as a background service
-- **WP-CLI 2.12** — WordPress command-line tool (used for setup/maintenance)
-- **Composer** — PHP package manager (for plugin development)
+- **PHP 8.5.7** - runs WordPress
+- **MySQL 9.3** - the database, runs as a background service
+- **WP-CLI 2.12** - WordPress command-line tool (used for setup/maintenance)
+- **Composer** - PHP package manager (for plugin development)
 
 ## Troubleshooting
 
@@ -65,11 +65,11 @@ MySQL isn't running. Run `brew services start mysql` in Terminal, wait ~5 second
 then reload the page.
 
 **"Address already in use" when starting the server**
-The site is already running in another window — check http://localhost:8000 first.
+The site is already running in another window - check http://localhost:8000 first.
 If it's a stuck process, run: `lsof -ti :8000 | xargs kill`
 
 **WP-CLI shows "Deprecated" warnings**
-Harmless — a known WP-CLI issue on PHP 8.5. Ignore them.
+Harmless - a known WP-CLI issue on PHP 8.5. Ignore them.
 
 **WP-CLI fails with "Allowed memory size exhausted"**
 Run the command with more memory, e.g.:
@@ -77,7 +77,7 @@ Run the command with more memory, e.g.:
 
 ## Team Setup (after cloning from GitHub)
 
-The repo contains only our work (the plugin, docs, scripts) — WordPress core is
+The repo contains only our work (the plugin, docs, scripts) - WordPress core is
 not committed. To get a working site:
 
 1. Install PHP, MySQL, and WP-CLI (macOS: `brew install php mysql wp-cli`, then
@@ -98,7 +98,7 @@ not committed. To get a working site:
 ### Shortcut: import the shared database instead
 
 Steps 4–6 can be replaced by importing the seed data (sample doctor, departments,
-pages, test accounts — see `CREDENTIALS.md` conventions; test logins are
+pages, test accounts - see `CREDENTIALS.md` conventions; test logins are
 `admin`, `dr.sarah`, `pat.jones`):
 
 ```sh
@@ -126,4 +126,4 @@ and commit it.
 - The custom **Hospital Appointment Manager** plugin (per the PRD) lives in
   `wp-content/plugins/` once created.
 - Everything under `wp-content/` (plugins, themes, uploads) is project work;
-  the rest is WordPress core — avoid editing core files.
+  the rest is WordPress core - avoid editing core files.

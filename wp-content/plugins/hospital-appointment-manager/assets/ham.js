@@ -58,7 +58,7 @@
 				if (json.success && json.data.length) {
 					setTimeOptions('Choose a time…', json.data);
 				} else {
-					setTimeOptions('No free slots on this day — try another date.', []);
+					setTimeOptions('No free slots on this day - try another date.', []);
 				}
 			})
 			.catch(function () {

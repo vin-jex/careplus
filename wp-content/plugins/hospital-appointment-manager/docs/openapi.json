@@ -6,351 +6,1290 @@
     "version": "1.1.0"
   },
   "servers": [
-    { "url": "http://localhost:8000/api", "description": "Shortcut alias" },
-    { "url": "http://localhost:8000/wp-json/ham/v1", "description": "Canonical WordPress REST path" }
+    {
+      "url": "/api",
+      "description": "Shortcut alias (same site)"
+    },
+    {
+      "url": "/wp-json/ham/v1",
+      "description": "Canonical WordPress REST path"
+    }
   ],
   "tags": [
-    { "name": "Stats" }, { "name": "Appointments" }, { "name": "Directory" },
-    { "name": "Availability" }, { "name": "Messages" }
+    {
+      "name": "Stats"
+    },
+    {
+      "name": "Appointments"
+    },
+    {
+      "name": "Directory"
+    },
+    {
+      "name": "Availability"
+    },
+    {
+      "name": "Messages"
+    }
   ],
   "paths": {
     "/stats": {
       "get": {
-        "tags": ["Stats"],
+        "tags": [
+          "Stats"
+        ],
         "summary": "Dashboard statistics (role-aware)",
         "description": "Admin receives global stats; a doctor receives their own stats. Patients get 403.",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Stats for the caller's role",
-            "content": { "application/json": { "examples": {
-              "admin": { "value": { "role": "admin", "stats": { "patients": 1248, "doctors": 18, "departments": 5, "appointments": 342, "pending": 14, "approved": 120, "today": 9, "this_month": 298 } } },
-              "doctor": { "value": { "role": "doctor", "doctor": { "id": 12, "name": "Dr. Sarah Johnson" }, "stats": { "today": 4, "pending": 2, "this_month": 27, "upcoming": 6 } } }
-            } } }
+            "content": {
+              "application/json": {
+                "examples": {
+                  "admin": {
+                    "value": {
+                      "role": "admin",
+                      "stats": {
+                        "patients": 1248,
+                        "doctors": 18,
+                        "departments": 5,
+                        "appointments": 342,
+                        "pending": 14,
+                        "approved": 120,
+                        "today": 9,
+                        "this_month": 298
+                      }
+                    }
+                  },
+                  "doctor": {
+                    "value": {
+                      "role": "doctor",
+                      "doctor": {
+                        "id": 12,
+                        "name": "Dr. Sarah Johnson"
+                      },
+                      "stats": {
+                        "today": 4,
+                        "pending": 2,
+                        "this_month": 27,
+                        "upcoming": 6
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
-          "403": { "description": "Not an admin or doctor" }
+          "403": {
+            "description": "Not an admin or doctor"
+          }
         }
       }
     },
     "/appointments": {
       "get": {
-        "tags": ["Appointments"],
+        "tags": [
+          "Appointments"
+        ],
         "summary": "List appointments (role-scoped)",
         "description": "Admin: all appointments (all filters). Doctor: own only (`status`, `upcoming`). Patient: own only (no filters).",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
         "parameters": [
-          { "name": "status", "in": "query", "schema": { "$ref": "#/components/schemas/Status" } },
-          { "name": "upcoming", "in": "query", "schema": { "type": "boolean" }, "description": "Today onward" },
-          { "name": "past", "in": "query", "schema": { "type": "boolean" }, "description": "Before today (appointment history)" },
-          { "name": "date", "in": "query", "schema": { "type": "string", "format": "date" }, "description": "Admin only" },
-          { "name": "doctor_id", "in": "query", "schema": { "type": "integer" }, "description": "Admin only" },
-          { "name": "patient_id", "in": "query", "schema": { "type": "integer" }, "description": "Admin only" }
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Status"
+            }
+          },
+          {
+            "name": "upcoming",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Today onward"
+          },
+          {
+            "name": "past",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Before today (appointment history)"
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Admin only"
+          },
+          {
+            "name": "doctor_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Admin only"
+          },
+          {
+            "name": "patient_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Admin only"
+          }
         ],
         "responses": {
-          "200": { "description": "Appointments, newest date first", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Appointment" } } } } },
-          "401": { "description": "Not logged in" }
+          "200": {
+            "description": "Appointments, newest date first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Appointment"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          }
         }
       },
       "post": {
-        "tags": ["Appointments"],
+        "tags": [
+          "Appointments"
+        ],
         "summary": "Book an appointment (patient)",
         "description": "Books for the logged-in user. The slot must be offered by the doctor's availability and still free. Sends confirmation emails.",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": {
-            "type": "object",
-            "required": ["doctor_id", "date", "time", "reason"],
-            "properties": {
-              "doctor_id": { "type": "integer", "example": 12 },
-              "date": { "type": "string", "format": "date", "example": "2026-07-06" },
-              "time": { "type": "string", "example": "10:00" },
-              "reason": { "type": "string", "example": "Fever and cough" },
-              "type": { "type": "string", "example": "General Consultation" }
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "doctor_id",
+                  "date",
+                  "time",
+                  "reason"
+                ],
+                "properties": {
+                  "doctor_id": {
+                    "type": "integer",
+                    "example": 12
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "2026-07-06"
+                  },
+                  "time": {
+                    "type": "string",
+                    "example": "10:00"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "example": "Fever and cough"
+                  },
+                  "type": {
+                    "type": "string",
+                    "example": "General Consultation"
+                  }
+                }
+              }
             }
-          } } }
+          }
         },
         "responses": {
-          "201": { "description": "Created (status: pending)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Appointment" } } } },
-          "400": { "description": "Invalid doctor/date/time or slot no longer available" },
-          "401": { "description": "Not logged in" }
+          "201": {
+            "description": "Created (status: pending)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appointment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid doctor/date/time or slot no longer available"
+          },
+          "401": {
+            "description": "Not logged in"
+          }
         }
       }
     },
     "/appointments/{id}": {
       "patch": {
-        "tags": ["Appointments"],
+        "tags": [
+          "Appointments"
+        ],
         "summary": "Change appointment status",
         "description": "Admin: `approved`, `rejected`, `completed`, `cancelled`. Patient: `cancelled` only, on own pending/approved appointments. Triggers a status email to the patient.",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "type": "object", "required": ["status"], "properties": { "status": { "$ref": "#/components/schemas/Status" } } } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "$ref": "#/components/schemas/Status"
+                  }
+                }
+              }
+            }
+          }
         },
         "responses": {
-          "200": { "description": "Updated appointment", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Appointment" } } } },
-          "400": { "description": "Invalid status or appointment not found" },
-          "403": { "description": "Caller may not make this change" }
+          "200": {
+            "description": "Updated appointment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appointment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid status or appointment not found"
+          },
+          "403": {
+            "description": "Caller may not make this change"
+          }
         }
       }
     },
     "/doctors": {
       "get": {
-        "tags": ["Directory"],
+        "tags": [
+          "Directory"
+        ],
         "summary": "Public doctor directory",
-        "responses": { "200": { "description": "All published doctors", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Doctor" } } } } } }
+        "responses": {
+          "200": {
+            "description": "All published doctors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Doctor"
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "post": {
-        "tags": ["Directory"],
+        "tags": [
+          "Directory"
+        ],
         "summary": "Create a doctor profile (admin)",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DoctorInput" } } } },
-        "responses": { "201": { "description": "Created doctor", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Doctor" } } } }, "400": { "description": "name is required" }, "403": { "description": "Admins only" } }
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created doctor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Doctor"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "name is required"
+          },
+          "403": {
+            "description": "Admins only"
+          }
+        }
       }
     },
     "/doctors/{id}": {
       "patch": {
-        "tags": ["Directory"],
+        "tags": [
+          "Directory"
+        ],
         "summary": "Update a doctor profile (admin)",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
-        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DoctorInput" } } } },
-        "responses": { "200": { "description": "Updated doctor", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Doctor" } } } }, "404": { "description": "Doctor not found" } }
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated doctor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Doctor"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Doctor not found"
+          }
+        }
       },
       "delete": {
-        "tags": ["Directory"],
+        "tags": [
+          "Directory"
+        ],
         "summary": "Delete (trash) a doctor profile (admin)",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
-        "responses": { "200": { "description": "Deleted", "content": { "application/json": { "example": { "deleted": true, "id": 13 } } } }, "404": { "description": "Doctor not found" } }
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "example": {
+                  "deleted": true,
+                  "id": 13
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Doctor not found"
+          }
+        }
       }
     },
     "/departments": {
       "get": {
-        "tags": ["Directory"],
+        "tags": [
+          "Directory"
+        ],
         "summary": "Public department directory",
-        "responses": { "200": { "description": "All departments", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Department" } } } } } }
+        "responses": {
+          "200": {
+            "description": "All departments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Department"
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "post": {
-        "tags": ["Directory"],
+        "tags": [
+          "Directory"
+        ],
         "summary": "Create a department (admin)",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string" }, "description": { "type": "string" }, "head": { "type": "string" } } } } } },
-        "responses": { "201": { "description": "Created department", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Department" } } } }, "403": { "description": "Admins only" } }
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "head": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created department",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Department"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Admins only"
+          }
+        }
       }
     },
     "/departments/{id}": {
       "patch": {
-        "tags": ["Directory"],
+        "tags": [
+          "Directory"
+        ],
         "summary": "Update a department (admin)",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
-        "requestBody": { "content": { "application/json": { "schema": { "type": "object", "properties": { "name": { "type": "string" }, "description": { "type": "string" }, "head": { "type": "string" } } } } } },
-        "responses": { "200": { "description": "Updated department" }, "404": { "description": "Department not found" } }
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "head": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated department"
+          },
+          "404": {
+            "description": "Department not found"
+          }
+        }
       },
       "delete": {
-        "tags": ["Directory"],
+        "tags": [
+          "Directory"
+        ],
         "summary": "Delete a department (admin)",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
-        "responses": { "200": { "description": "Deleted" }, "404": { "description": "Department not found" } }
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Department not found"
+          }
+        }
       }
     },
     "/patients": {
       "get": {
-        "tags": ["Directory"],
+        "tags": [
+          "Directory"
+        ],
         "summary": "Patient list (admin: all + ?search=; doctor: own patients)",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
-        "parameters": [{ "name": "search", "in": "query", "schema": { "type": "string" }, "description": "Admin only: match name, login, or email" }],
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Admin only: match name, login, or email"
+          }
+        ],
         "responses": {
-          "200": { "description": "Patients with visit summary", "content": { "application/json": { "example": [{ "id": 3, "name": "Pat Jones", "email": "pat.jones@example.com", "registered": "2026-06-25 05:05:40", "appointments": 2, "last_visit": "2026-07-06" }] } } },
-          "403": { "description": "Patients cannot list other patients" }
+          "200": {
+            "description": "Patients with visit summary",
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "id": 3,
+                    "name": "Pat Jones",
+                    "email": "pat.jones@example.com",
+                    "registered": "2026-06-25 05:05:40",
+                    "appointments": 2,
+                    "last_visit": "2026-07-06"
+                  }
+                ]
+              }
+            }
+          },
+          "403": {
+            "description": "Patients cannot list other patients"
+          }
         }
       }
     },
     "/me": {
       "get": {
-        "tags": ["Stats"],
+        "tags": [
+          "Stats"
+        ],
         "summary": "Current user profile",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
-        "responses": { "200": { "description": "Profile; doctor_profile is null unless the user is a linked doctor", "content": { "application/json": { "example": { "id": 3, "name": "Pat Jones", "email": "pat.jones@example.com", "role": "patient", "registered": "2026-06-25 05:05:40", "doctor_profile": null } } } } }
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profile; doctor_profile is null unless the user is a linked doctor",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": 3,
+                  "name": "Pat Jones",
+                  "email": "pat.jones@example.com",
+                  "role": "patient",
+                  "registered": "2026-06-25 05:05:40",
+                  "doctor_profile": null
+                }
+              }
+            }
+          }
+        }
       },
       "put": {
-        "tags": ["Stats"],
+        "tags": [
+          "Stats"
+        ],
         "summary": "Update own profile / settings",
         "description": "Any user: name, email, password (min 8 chars). Doctors may also update phone, specialty, qualification on their public profile.",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
-        "requestBody": { "content": { "application/json": { "schema": { "type": "object", "properties": {
-          "name": { "type": "string" }, "email": { "type": "string", "format": "email" }, "password": { "type": "string", "minLength": 8 },
-          "phone": { "type": "string" }, "specialty": { "type": "string" }, "qualification": { "type": "string" }
-        } } } } },
-        "responses": { "200": { "description": "Updated profile" }, "400": { "description": "Invalid email / weak password" } }
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "specialty": {
+                    "type": "string"
+                  },
+                  "qualification": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated profile"
+          },
+          "400": {
+            "description": "Invalid email / weak password"
+          }
+        }
       }
     },
     "/reports": {
       "get": {
-        "tags": ["Stats"],
+        "tags": [
+          "Stats"
+        ],
         "summary": "Reports rollup (admin)",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
         "responses": {
-          "200": { "description": "Aggregates for the Reports tab", "content": { "application/json": { "example": {
-            "totals": { "patients": 1248, "doctors": 18, "appointments": 342, "pending": 14 },
-            "by_status": { "pending": 14, "approved": 120, "completed": 190 },
-            "by_month": [{ "month": "2026-07", "appointments": 298 }],
-            "by_department": [{ "id": 4, "name": "Pediatrics", "appointments": 120 }],
-            "by_doctor": [{ "id": 12, "name": "Dr. Sarah Johnson", "appointments": 87 }]
-          } } } },
-          "403": { "description": "Admins only" }
+          "200": {
+            "description": "Aggregates for the Reports tab",
+            "content": {
+              "application/json": {
+                "example": {
+                  "totals": {
+                    "patients": 1248,
+                    "doctors": 18,
+                    "appointments": 342,
+                    "pending": 14
+                  },
+                  "by_status": {
+                    "pending": 14,
+                    "approved": 120,
+                    "completed": 190
+                  },
+                  "by_month": [
+                    {
+                      "month": "2026-07",
+                      "appointments": 298
+                    }
+                  ],
+                  "by_department": [
+                    {
+                      "id": 4,
+                      "name": "Pediatrics",
+                      "appointments": 120
+                    }
+                  ],
+                  "by_doctor": [
+                    {
+                      "id": 12,
+                      "name": "Dr. Sarah Johnson",
+                      "appointments": 87
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Admins only"
+          }
         }
       }
     },
     "/slots": {
       "get": {
-        "tags": ["Availability"],
+        "tags": [
+          "Availability"
+        ],
         "summary": "Free time slots for a doctor on a date",
         "description": "30-minute start times within the doctor's working hours, excluding booked (pending/approved) and past slots.",
         "parameters": [
-          { "name": "doctor_id", "in": "query", "required": true, "schema": { "type": "integer" } },
-          { "name": "date", "in": "query", "required": true, "schema": { "type": "string", "format": "date" } }
+          {
+            "name": "doctor_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Available slots", "content": { "application/json": { "example": { "doctor_id": 12, "date": "2026-07-06", "slots": ["09:30", "10:30", "11:00"] } } } },
-          "400": { "description": "Missing doctor_id or bad date format" }
+          "200": {
+            "description": "Available slots",
+            "content": {
+              "application/json": {
+                "example": {
+                  "doctor_id": 12,
+                  "date": "2026-07-06",
+                  "slots": [
+                    "09:30",
+                    "10:30",
+                    "11:00"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing doctor_id or bad date format"
+          }
         }
       }
     },
     "/availability": {
       "get": {
-        "tags": ["Availability"],
+        "tags": [
+          "Availability"
+        ],
         "summary": "Weekly schedule for a doctor",
         "description": "Public with `doctor_id`; a logged-in doctor may omit it to get their own. Days off have null start/end.",
-        "parameters": [{ "name": "doctor_id", "in": "query", "schema": { "type": "integer" } }],
-        "responses": { "200": { "description": "Seven-day schedule", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Schedule" } } } } }
+        "parameters": [
+          {
+            "name": "doctor_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Seven-day schedule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Schedule"
+                }
+              }
+            }
+          }
+        }
       },
       "put": {
-        "tags": ["Availability"],
+        "tags": [
+          "Availability"
+        ],
         "summary": "Replace a doctor's weekly schedule",
         "description": "Doctors update their own schedule; admins may pass `doctor_id` to edit any. Omitted weekdays become unavailable.",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": {
-            "type": "object",
-            "required": ["schedule"],
-            "properties": {
-              "doctor_id": { "type": "integer", "description": "Admin only" },
-              "schedule": { "type": "array", "items": { "type": "object", "properties": {
-                "weekday": { "type": "integer", "minimum": 0, "maximum": 6, "description": "0 = Sunday … 6 = Saturday" },
-                "start": { "type": "string", "example": "09:00" },
-                "end": { "type": "string", "example": "16:00" }
-              } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "schedule"
+                ],
+                "properties": {
+                  "doctor_id": {
+                    "type": "integer",
+                    "description": "Admin only"
+                  },
+                  "schedule": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "weekday": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 6,
+                          "description": "0 = Sunday \u2026 6 = Saturday"
+                        },
+                        "start": {
+                          "type": "string",
+                          "example": "09:00"
+                        },
+                        "end": {
+                          "type": "string",
+                          "example": "16:00"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
             }
-          } } }
+          }
         },
         "responses": {
-          "200": { "description": "The saved schedule", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Schedule" } } } },
-          "403": { "description": "Not a doctor/admin, or account not linked to a doctor profile" }
+          "200": {
+            "description": "The saved schedule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Schedule"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a doctor/admin, or account not linked to a doctor profile"
+          }
         }
       }
     },
     "/messages": {
       "post": {
-        "tags": ["Messages"],
+        "tags": [
+          "Messages"
+        ],
         "summary": "Submit a contact message (public)",
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": {
-            "type": "object",
-            "required": ["name", "email", "message"],
-            "properties": {
-              "name": { "type": "string" }, "email": { "type": "string", "format": "email" },
-              "phone": { "type": "string" }, "subject": { "type": "string" }, "message": { "type": "string" }
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "email",
+                  "message"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "subject": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                }
+              }
             }
-          } } }
+          }
         },
         "responses": {
-          "201": { "description": "Stored for admin review", "content": { "application/json": { "example": { "id": 1, "received": true } } } },
-          "400": { "description": "Missing name, valid email, or message" }
+          "201": {
+            "description": "Stored for admin review",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": 1,
+                  "received": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing name, valid email, or message"
+          }
         }
       },
       "get": {
-        "tags": ["Messages"],
+        "tags": [
+          "Messages"
+        ],
         "summary": "Contact inbox (admin)",
-        "security": [{ "cookieNonce": [] }, { "appPassword": [] }],
+        "security": [
+          {
+            "cookieNonce": []
+          },
+          {
+            "appPassword": []
+          }
+        ],
         "responses": {
-          "200": { "description": "Messages, newest first" },
-          "403": { "description": "Admins only" }
+          "200": {
+            "description": "Messages, newest first"
+          },
+          "403": {
+            "description": "Admins only"
+          }
         }
       }
     }
   },
   "components": {
     "securitySchemes": {
-      "cookieNonce": { "type": "apiKey", "in": "header", "name": "X-WP-Nonce", "description": "WordPress REST nonce (action 'wp_rest') sent with the logged-in cookie" },
-      "appPassword": { "type": "http", "scheme": "basic", "description": "WordPress Application Password" }
+      "cookieNonce": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-WP-Nonce",
+        "description": "WordPress REST nonce (action 'wp_rest') sent with the logged-in cookie"
+      },
+      "appPassword": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "WordPress Application Password"
+      }
     },
     "schemas": {
-      "Status": { "type": "string", "enum": ["pending", "approved", "rejected", "cancelled", "completed"] },
+      "Status": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected",
+          "cancelled",
+          "completed"
+        ]
+      },
       "Appointment": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer", "example": 2 },
-          "reference": { "type": "string", "example": "APT-26-002" },
-          "patient": { "type": "object", "properties": { "id": { "type": "integer" }, "name": { "type": "string", "example": "Pat Jones" } } },
-          "doctor": { "type": "object", "properties": { "id": { "type": "integer" }, "name": { "type": "string", "example": "Dr. Sarah Johnson" } } },
-          "department": { "type": "object", "nullable": true, "properties": { "id": { "type": "integer" }, "name": { "type": "string", "example": "Pediatrics" } } },
-          "date": { "type": "string", "format": "date" },
-          "time": { "type": "string", "example": "10:00" },
-          "type": { "type": "string", "example": "General Consultation" },
-          "reason": { "type": "string" },
-          "status": { "$ref": "#/components/schemas/Status" },
-          "created_at": { "type": "string", "example": "2026-06-25 05:36:33" }
+          "id": {
+            "type": "integer",
+            "example": 2
+          },
+          "reference": {
+            "type": "string",
+            "example": "APT-26-002"
+          },
+          "patient": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string",
+                "example": "Pat Jones"
+              }
+            }
+          },
+          "doctor": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string",
+                "example": "Dr. Sarah Johnson"
+              }
+            }
+          },
+          "department": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string",
+                "example": "Pediatrics"
+              }
+            }
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "time": {
+            "type": "string",
+            "example": "10:00"
+          },
+          "type": {
+            "type": "string",
+            "example": "General Consultation"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "created_at": {
+            "type": "string",
+            "example": "2026-06-25 05:36:33"
+          }
         }
       },
       "DoctorInput": {
         "type": "object",
         "properties": {
-          "name": { "type": "string", "example": "Dr. Michael Anderson" },
-          "bio": { "type": "string" },
-          "email": { "type": "string", "format": "email" },
-          "phone": { "type": "string" },
-          "specialty": { "type": "string", "example": "Cardiologist" },
-          "qualification": { "type": "string", "example": "MBBS, MD" },
-          "user_id": { "type": "integer", "description": "Linked WP account (role: doctor) for portal login" },
-          "departments": { "type": "array", "items": { "type": "integer" }, "description": "Department term IDs" }
+          "name": {
+            "type": "string",
+            "example": "Dr. Michael Anderson"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "specialty": {
+            "type": "string",
+            "example": "Cardiologist"
+          },
+          "qualification": {
+            "type": "string",
+            "example": "MBBS, MD"
+          },
+          "user_id": {
+            "type": "integer",
+            "description": "Linked WP account (role: doctor) for portal login"
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Department term IDs"
+          }
         }
       },
       "Doctor": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer", "example": 12 },
-          "name": { "type": "string", "example": "Dr. Sarah Johnson" },
-          "bio": { "type": "string" },
-          "specialty": { "type": "string", "example": "Pediatrician" },
-          "qualification": { "type": "string", "example": "MBBS, MD (Pediatrics)" },
-          "departments": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" }, "name": { "type": "string" } } } },
-          "photo": { "type": "string", "nullable": true },
-          "link": { "type": "string" }
+          "id": {
+            "type": "integer",
+            "example": 12
+          },
+          "name": {
+            "type": "string",
+            "example": "Dr. Sarah Johnson"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "specialty": {
+            "type": "string",
+            "example": "Pediatrician"
+          },
+          "qualification": {
+            "type": "string",
+            "example": "MBBS, MD (Pediatrics)"
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "photo": {
+            "type": "string",
+            "nullable": true
+          },
+          "link": {
+            "type": "string"
+          }
         }
       },
       "Department": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer" }, "name": { "type": "string", "example": "Pediatrics" },
-          "description": { "type": "string" }, "head": { "type": "string" },
-          "doctors": { "type": "integer", "description": "Number of doctors in this department" }
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "example": "Pediatrics"
+          },
+          "description": {
+            "type": "string"
+          },
+          "head": {
+            "type": "string"
+          },
+          "doctors": {
+            "type": "integer",
+            "description": "Number of doctors in this department"
+          }
         }
       },
       "Schedule": {
         "type": "object",
         "properties": {
-          "doctor_id": { "type": "integer" },
-          "schedule": { "type": "array", "items": { "type": "object", "properties": {
-            "weekday": { "type": "integer" }, "day": { "type": "string", "example": "Monday" },
-            "start": { "type": "string", "nullable": true, "example": "09:00" },
-            "end": { "type": "string", "nullable": true, "example": "16:00" }
-          } } }
+          "doctor_id": {
+            "type": "integer"
+          },
+          "schedule": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "weekday": {
+                  "type": "integer"
+                },
+                "day": {
+                  "type": "string",
+                  "example": "Monday"
+                },
+                "start": {
+                  "type": "string",
+                  "nullable": true,
+                  "example": "09:00"
+                },
+                "end": {
+                  "type": "string",
+                  "nullable": true,
+                  "example": "16:00"
+                }
+              }
+            }
+          }
         }
       }
     }

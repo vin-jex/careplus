@@ -5,10 +5,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Public-facing features via shortcodes:
- *   [ham_booking_form]    — patients book an appointment
- *   [ham_my_appointments] — patient's appointment history + cancel
- *   [ham_doctor_panel]    — doctor's upcoming appointments + availability editor
- *   [ham_contact_form]    — visitor contact form
+ *   [ham_booking_form]    - patients book an appointment
+ *   [ham_my_appointments] - patient's appointment history + cancel
+ *   [ham_doctor_panel]    - doctor's upcoming appointments + availability editor
+ *   [ham_contact_form]    - visitor contact form
  */
 class HAM_Public {
 
@@ -42,7 +42,7 @@ class HAM_Public {
 			return '';
 		}
 		$messages = array(
-			'booked'    => array( 'ok', 'Your appointment request was sent! It is pending review — we will email you once it is approved.' ),
+			'booked'    => array( 'ok', 'Your appointment request was sent! It is pending review - we will email you once it is approved.' ),
 			'cancelled' => array( 'ok', 'Your appointment was cancelled.' ),
 			'saved'     => array( 'ok', 'Your availability was saved.' ),
 			'sent'      => array( 'ok', 'Thank you! Your message has been received.' ),
@@ -101,7 +101,7 @@ class HAM_Public {
 						$specialty = get_post_meta( $doctor->ID, '_ham_specialty', true );
 						?>
 						<option value="<?php echo esc_attr( $doctor->ID ); ?>" data-departments="<?php echo esc_attr( $dept_ids ); ?>">
-							<?php echo esc_html( $doctor->post_title . ( $specialty ? " — {$specialty}" : '' ) ); ?>
+							<?php echo esc_html( $doctor->post_title . ( $specialty ? " - {$specialty}" : '' ) ); ?>
 						</option>
 					<?php endforeach; ?>
 				</select>
@@ -121,7 +121,7 @@ class HAM_Public {
 				<p>
 					<label for="ham-type">Appointment type</label>
 					<select id="ham-type" name="appointment_type">
-						<option value="">— Select a service —</option>
+						<option value="">- Select a service -</option>
 						<?php foreach ( $services as $service ) : ?>
 							<option value="<?php echo esc_attr( $service->post_title ); ?>"><?php echo esc_html( $service->post_title ); ?></option>
 						<?php endforeach; ?>
@@ -255,7 +255,7 @@ class HAM_Public {
 				$patient = get_userdata( $row->patient_id );
 				?>
 				<tr>
-					<td><?php echo esc_html( $patient ? $patient->display_name : '—' ); ?></td>
+					<td><?php echo esc_html( $patient ? $patient->display_name : '-' ); ?></td>
 					<td><?php echo esc_html( $row->appointment_date ); ?></td>
 					<td><?php echo esc_html( substr( $row->appointment_time, 0, 5 ) ); ?></td>
 					<td><?php echo esc_html( $row->reason ); ?></td>

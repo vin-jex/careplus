@@ -4,7 +4,7 @@ wp-config.php
 .env
 .claude
 
-# WordPress core — downloadable, not project work (only wp-content is ours)
+# WordPress core - downloadable, not project work (only wp-content is ours)
 /wp-admin/
 /wp-includes/
 /wp-*.php
@@ -42,6 +42,9 @@ debug.log
 .vscode/
 .idea/
 *.sublime-*
+
+# Build artifacts (regenerate via DEPLOY.md instructions)
+deploy/
 
 # macOS
 .DS_Store

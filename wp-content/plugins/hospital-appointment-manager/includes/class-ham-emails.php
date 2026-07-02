@@ -32,7 +32,7 @@ class HAM_Emails {
 			wp_mail(
 				$patient->user_email,
 				'[CarePlus] Appointment request received',
-				"Hello {$patient->display_name},\n\nWe received your appointment request. It is pending review — you will get another email once it is approved or rejected.\n\n{$details}\n\nCarePlus Hospital"
+				"Hello {$patient->display_name},\n\nWe received your appointment request. It is pending review - you will get another email once it is approved or rejected.\n\n{$details}\n\nCarePlus Hospital"
 			);
 		}
 

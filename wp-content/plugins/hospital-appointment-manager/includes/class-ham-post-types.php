@@ -97,7 +97,7 @@ class HAM_Post_Types {
 				<th><label for="ham_user_id">Linked user account</label></th>
 				<td>
 					<select id="ham_user_id" name="ham_user_id">
-						<option value="0">— None —</option>
+						<option value="0">- None -</option>
 						<?php foreach ( $doctors as $user ) : ?>
 							<option value="<?php echo esc_attr( $user->ID ); ?>" <?php selected( $user_id, $user->ID ); ?>>
 								<?php echo esc_html( $user->display_name . ' (' . $user->user_email . ')' ); ?>

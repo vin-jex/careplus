@@ -91,9 +91,9 @@ class HAM_Admin {
 					?>
 					<tr>
 						<td><?php echo esc_html( $row->id ); ?></td>
-						<td><?php echo esc_html( $patient ? $patient->display_name : '—' ); ?></td>
+						<td><?php echo esc_html( $patient ? $patient->display_name : '-' ); ?></td>
 						<td><?php echo esc_html( get_the_title( $row->doctor_id ) ); ?></td>
-						<td><?php echo esc_html( $department && ! is_wp_error( $department ) ? $department->name : '—' ); ?></td>
+						<td><?php echo esc_html( $department && ! is_wp_error( $department ) ? $department->name : '-' ); ?></td>
 						<td><?php echo esc_html( $row->appointment_date ); ?></td>
 						<td><?php echo esc_html( substr( $row->appointment_time, 0, 5 ) ); ?></td>
 						<td><?php echo esc_html( $row->reason ); ?></td>
@@ -109,7 +109,7 @@ class HAM_Admin {
 								echo ' | ';
 								self::action_link( $row->id, 'cancelled', 'Cancel' );
 							} else {
-								echo '—';
+								echo '-';
 							}
 							?>
 						</td>

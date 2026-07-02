@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Hospital Appointment Manager
- * Description:       Custom appointment management for CarePlus Hospital — online booking, admin approval workflow, doctor availability scheduling, and email notifications.
+ * Description:       Custom appointment management for CarePlus Hospital - online booking, admin approval workflow, doctor availability scheduling, and email notifications.
  * Version:           1.0.0
  * Author:            CarePlus Team
  * Text Domain:       ham
