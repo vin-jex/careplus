@@ -91,8 +91,9 @@
 			}
 			doctors.forEach(function (doctor) {
 				var departments = doctor.departments.map(function (d) { return d.name; }).join(', ');
-				var card = document.createElement('div');
+				var card = document.createElement('a');
 				card.className = 'ham-doctor-card';
+				card.href = doctor.link;
 				card.innerHTML = '<h3>' + doctor.name + '</h3>'
 					+ '<div class="ham-doctor-specialty">' + (doctor.specialty || 'General Practice') + '</div>'
 					+ '<p>' + (doctor.qualification || '') + '</p>'

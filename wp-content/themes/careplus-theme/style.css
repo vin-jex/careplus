@@ -1,0 +1,14 @@
+/*
+Theme Name: CarePlus Hospital
+Author: CarePlus Hospital
+Description: Custom classic WordPress theme for CarePlus Hospital. Includes all public pages, login, registration, book appointment, and Doctor/Patient/Admin dashboards wired to the Hospital Appointment Manager REST API.
+Version: 2.0
+Requires PHP: 7.4
+Text Domain: careplus
+*/
+
+/* This file intentionally left mostly empty -- WordPress requires it to exist
+   with the header above so the theme registers correctly.
+   All actual styling lives in assets/css/main.css (enqueued in functions.php)
+   so it's easy to find and edit directly. */
+
