@@ -14,12 +14,29 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Upload wp-content over FTP
+      # Each step is scoped to exactly one of our own directories -- never the
+      # shared wp-content/ root. That root also holds things this repo doesn't
+      # track (other plugins, default themes, uploads, cache drop-ins); a sync
+      # scoped at that level has no way to tell "not in git" apart from
+      # "doesn't belong on the server" and can delete server-only files.
+      - name: Upload plugin files over FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.INFINITYFREE_FTP_SERVER }}
           username: ${{ secrets.INFINITYFREE_FTP_USERNAME }}
           password: ${{ secrets.INFINITYFREE_FTP_PASSWORD }}
-          local-dir: ./wp-content/
-          server-dir: /htdocs/wp-content/
+          local-dir: ./wp-content/plugins/hospital-appointment-manager/
+          server-dir: /htdocs/wp-content/plugins/hospital-appointment-manager/
           dangerous-clean-slate: false
+          state-name: .ftp-deploy-sync-state-plugin.json
+
+      - name: Upload theme files over FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.INFINITYFREE_FTP_SERVER }}
+          username: ${{ secrets.INFINITYFREE_FTP_USERNAME }}
+          password: ${{ secrets.INFINITYFREE_FTP_PASSWORD }}
+          local-dir: ./wp-content/themes/careplus-theme/
+          server-dir: /htdocs/wp-content/themes/careplus-theme/
+          dangerous-clean-slate: false
+          state-name: .ftp-deploy-sync-state-theme.json
