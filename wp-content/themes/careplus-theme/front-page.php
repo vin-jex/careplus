@@ -1,6 +1,6 @@
 <?php
 /**
- * Front page template — CarePlus Homepage
+ * Front page template - CarePlus Homepage
  */
 get_header(); ?>
 

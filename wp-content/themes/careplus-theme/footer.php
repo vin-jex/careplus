@@ -3,7 +3,7 @@
 	<div class="container">
 		<div class="footer-grid">
 			<div class="footer-brand">
-				<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo careplus_logo_img(); ?></a>
+				<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo careplus_logo_svg(); ?></a>
 				<p>Transforming healthcare through intelligent hospital management. Quality care, powered by technology.</p>
 			</div>
 			<div>
@@ -12,7 +12,7 @@
 					<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a></li>
 					<li><a href="<?php echo esc_url( home_url( '/about' ) ); ?>">About</a></li>
 					<li><a href="<?php echo esc_url( home_url( '/medical-services' ) ); ?>">Medical Services</a></li>
-					<li><a href="<?php echo esc_url( home_url( '/our-doctors' ) ); ?>">Our Doctors</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/doctors' ) ); ?>">Our Doctors</a></li>
 					<li><a href="<?php echo esc_url( home_url( '/contact' ) ); ?>">Contact</a></li>
 				</ul>
 			</div>

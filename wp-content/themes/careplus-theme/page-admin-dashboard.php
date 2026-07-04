@@ -72,7 +72,7 @@ get_header( 'app' ); ?>
 
 <div class="dashboard-wrap">
 	<aside class="dashboard-sidebar">
-		<div class="brand"><?php echo careplus_logo_img(); ?></div>
+		<div class="brand"><?php echo careplus_logo_svg(); ?></div>
 
 		<nav class="dashboard-nav">
 			<a href="#" data-section="dashboard" class="active"><?php echo careplus_icon('home'); ?> Dashboard</a>

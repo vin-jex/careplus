@@ -13,9 +13,8 @@ document.addEventListener('DOMContentLoaded', function () {
 	toggle.addEventListener('click', function () {
 		setOpen(!nav.classList.contains('is-open'));
 	});
-	nav.querySelectorAll('a').forEach(function (link) {
-		link.addEventListener('click', function () { setOpen(false); });
-	});
+	// Only an outside click (or the toggle button itself) closes the menu --
+	// clicking anything inside it, including nav links, should not.
 	document.addEventListener('click', function (e) {
 		if (!nav.classList.contains('is-open')) return;
 		if (nav.contains(e.target) || toggle.contains(e.target)) return;
@@ -332,5 +331,26 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	document.querySelectorAll('select').forEach(enhance);
+});
+
+// Doctors archive (/doctors): filter the grid by department.
+document.addEventListener('DOMContentLoaded', function () {
+	var buttons = document.querySelectorAll('.doctor-filter-btn');
+	var cards = document.querySelectorAll('#doctors-archive-grid .doctor-card');
+	if (!buttons.length || !cards.length) return;
+
+	buttons.forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			var filter = btn.getAttribute('data-filter');
+			buttons.forEach(function (b) { b.classList.remove('is-active'); });
+			btn.classList.add('is-active');
+
+			cards.forEach(function (card) {
+				var depts = (card.getAttribute('data-departments') || '').split(',');
+				var match = !filter || depts.indexOf(filter) !== -1;
+				card.classList.toggle('is-hidden', !match);
+			});
+		});
+	});
 });
 

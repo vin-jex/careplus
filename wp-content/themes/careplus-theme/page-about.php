@@ -61,7 +61,7 @@ get_header(); ?>
 			</div>
 			<div class="section-text">
 				<h3>Our Mission</h3>
-				<p>To provide accessible, world-class healthcare that puts patients first — combining medical excellence with genuine compassion.</p>
+				<p>To provide accessible, world-class healthcare that puts patients first - combining medical excellence with genuine compassion.</p>
 			</div>
 		</div>
 

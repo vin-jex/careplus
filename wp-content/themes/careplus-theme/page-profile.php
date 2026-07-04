@@ -47,7 +47,7 @@ get_header( 'app' ); ?>
 
 <div class="dashboard-wrap">
 	<aside class="dashboard-sidebar">
-		<div class="brand"><?php echo careplus_logo_img(); ?></div>
+		<div class="brand"><?php echo careplus_logo_svg(); ?></div>
 
 		<nav class="dashboard-nav">
 			<?php foreach ( $nav_items as $item ) : ?>

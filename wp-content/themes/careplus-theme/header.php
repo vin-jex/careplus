@@ -15,7 +15,7 @@
 			<?php if ( has_custom_logo() ) : ?>
 				<?php the_custom_logo(); ?>
 			<?php else : ?>
-				<?php echo careplus_logo_img( 'site-logo-img--dark' ); ?>
+				<?php echo careplus_logo_svg( false ); ?>
 			<?php endif; ?>
 		</a>
 
@@ -40,7 +40,10 @@
 		<div class="header-actions">
 			<a href="<?php echo esc_url( home_url( '/login' ) ); ?>" class="btn-login">Login</a>
 			<a href="<?php echo esc_url( home_url( '/book-appointment' ) ); ?>" class="btn btn-primary">Book Appointment</a>
-			<button class="nav-toggle" aria-label="Menu" aria-expanded="false"><?php echo careplus_icon( 'menu' ); ?></button>
+			<button class="nav-toggle" aria-label="Menu" aria-expanded="false">
+				<?php echo careplus_icon( 'menu', 'nav-toggle-icon-open' ); ?>
+				<?php echo careplus_icon( 'close', 'nav-toggle-icon-close' ); ?>
+			</button>
 		</div>
 	</div>
 </header>

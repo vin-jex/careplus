@@ -34,7 +34,7 @@ get_header(); ?>
 				<h3>Get in touch with us</h3>
 
 				<?php if ( isset( $_GET['contact'] ) && $_GET['contact'] === 'sent' ) : ?>
-					<p style="color:#16a34a; font-weight:600;">Thanks — your message has been sent!</p>
+					<p style="color:#16a34a; font-weight:600;">Thanks - your message has been sent!</p>
 				<?php endif; ?>
 
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">

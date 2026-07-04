@@ -1,10 +1,11 @@
-name: Deploy plugin to InfinityFree
+name: Deploy to InfinityFree
 
 on:
   push:
     branches: [ main ]
     paths:
       - 'wp-content/plugins/hospital-appointment-manager/**'
+      - 'wp-content/themes/careplus-theme/**'
 
 jobs:
   ftp-deploy:
@@ -13,12 +14,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Upload plugin files over FTP
+      - name: Upload wp-content over FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.INFINITYFREE_FTP_SERVER }}
           username: ${{ secrets.INFINITYFREE_FTP_USERNAME }}
           password: ${{ secrets.INFINITYFREE_FTP_PASSWORD }}
-          local-dir: ./wp-content/plugins/hospital-appointment-manager/
-          server-dir: /htdocs/wp-content/plugins/hospital-appointment-manager/
+          local-dir: ./wp-content/
+          server-dir: /htdocs/wp-content/
           dangerous-clean-slate: false

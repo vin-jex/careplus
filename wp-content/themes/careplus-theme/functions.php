@@ -35,6 +35,77 @@ function careplus_setup() {
 add_filter( 'show_admin_bar', '__return_false' );
 
 /**
+ * Custom favicon (the CarePlus plus-mark) -- SVG for browsers that support
+ * it, PNG/ICO fallbacks for the rest, so nothing shows a default WordPress
+ * icon or a missing-favicon glyph.
+ */
+function careplus_favicon() {
+	$base = get_template_directory_uri() . '/assets/images/';
+	echo '<link rel="icon" href="' . esc_url( $base . 'favicon.svg' ) . '" type="image/svg+xml">' . "\n";
+	echo '<link rel="icon" href="' . esc_url( $base . 'favicon.ico' ) . '" sizes="any">' . "\n";
+	echo '<link rel="icon" href="' . esc_url( $base . 'favicon-32.png' ) . '" sizes="32x32" type="image/png">' . "\n";
+	echo '<link rel="icon" href="' . esc_url( $base . 'favicon-192.png' ) . '" sizes="192x192" type="image/png">' . "\n";
+	echo '<link rel="apple-touch-icon" href="' . esc_url( $base . 'apple-touch-icon.png' ) . '">' . "\n";
+}
+add_action( 'wp_head', 'careplus_favicon', 1 );
+
+/**
+ * /our-doctors was the original [ham_doctors_list] shortcode example page;
+ * the doctors post type's own archive at /doctors now covers the same
+ * directory with real card styling, so redirect the old URL there instead
+ * of leaving two duplicate listings.
+ */
+function careplus_redirect_our_doctors() {
+	if ( is_page( 'our-doctors' ) ) {
+		wp_safe_redirect( home_url( '/doctors/' ), 301 );
+		exit;
+	}
+}
+add_action( 'template_redirect', 'careplus_redirect_our_doctors' );
+
+/**
+ * Basic on-page SEO: meta description, canonical URL, and Open Graph /
+ * Twitter Card tags -- no SEO plugin installed, so the theme covers the
+ * essentials search engines and link-preview crawlers look for.
+ */
+function careplus_seo_meta() {
+	if ( is_admin() ) {
+		return;
+	}
+
+	$default_description = 'CarePlus Hospital -- book appointments online, find doctors by department, and manage your care from one place.';
+
+	if ( is_singular() ) {
+		global $post;
+		$title       = get_the_title( $post );
+		$excerpt     = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_strip_all_tags( $post->post_content );
+		$description = $excerpt ? wp_trim_words( $excerpt, 30 ) : $default_description;
+		$url         = get_permalink( $post );
+	} else {
+		$title       = wp_get_document_title();
+		$description = $default_description;
+		$url         = home_url( add_query_arg( array() ) );
+	}
+
+	$site_name = get_bloginfo( 'name' );
+	$image     = get_template_directory_uri() . '/assets/images/favicon-512.png';
+
+	echo '<meta name="description" content="' . esc_attr( $description ) . '">' . "\n";
+	echo '<link rel="canonical" href="' . esc_url( $url ) . '">' . "\n";
+	echo '<meta property="og:type" content="website">' . "\n";
+	echo '<meta property="og:site_name" content="' . esc_attr( $site_name ) . '">' . "\n";
+	echo '<meta property="og:title" content="' . esc_attr( $title ) . '">' . "\n";
+	echo '<meta property="og:description" content="' . esc_attr( $description ) . '">' . "\n";
+	echo '<meta property="og:url" content="' . esc_url( $url ) . '">' . "\n";
+	echo '<meta property="og:image" content="' . esc_url( $image ) . '">' . "\n";
+	echo '<meta name="twitter:card" content="summary">' . "\n";
+	echo '<meta name="twitter:title" content="' . esc_attr( $title ) . '">' . "\n";
+	echo '<meta name="twitter:description" content="' . esc_attr( $description ) . '">' . "\n";
+	echo '<meta name="twitter:image" content="' . esc_url( $image ) . '">' . "\n";
+}
+add_action( 'wp_head', 'careplus_seo_meta', 2 );
+
+/**
  * Small inline-SVG icon set (stroke-based, currentColor) so the theme doesn't
  * depend on an icon font/CDN and doesn't rely on emoji glyphs (which render
  * inconsistently across OS/browsers). Usage: echo careplus_icon( 'home' ).
@@ -43,6 +114,7 @@ function careplus_icon( $name, $class = '' ) {
 	$body = array(
 		'plus'         => '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
 		'menu'         => '<line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>',
+		'close'        => '<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>',
 		'arrow-right'  => '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/>',
 		'mail'         => '<rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/>',
 		'lock'         => '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
@@ -68,11 +140,23 @@ function careplus_icon( $name, $class = '' ) {
 }
 
 /**
- * The real CarePlus wordmark (assets/images/logo.svg) is light-colored --
- * designed for the navy dashboard sidebars / footer, not the white site header.
+ * The CarePlus wordmark, drawn as inline SVG (not a raster <img>) so it's
+ * pixel-crisp at any display size -- the old logo.svg was a Figma "flatten
+ * to image" export wrapping a small raster, which is why it always looked
+ * blurry once scaled up.
+ *
+ * @param bool $on_dark Whether this renders on a dark background (navy
+ *                       dashboard sidebar / footer) or a light one (white
+ *                       header, auth pages).
  */
-function careplus_logo_img( $class = '' ) {
-	return '<img src="' . esc_url( get_template_directory_uri() . '/assets/images/logo.svg' ) . '" alt="CarePlus" class="site-logo-img' . ( $class ? ' ' . esc_attr( $class ) : '' ) . '">';
+function careplus_logo_svg( $on_dark = true ) {
+	$care_color = $on_dark ? '#ffffff' : '#0a1e3f';
+	$plus_color = $on_dark ? '#93c5fd' : '#2563eb';
+	return '<svg class="site-logo-svg" viewBox="0 0 172 40" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CarePlus">'
+		. '<rect width="40" height="40" rx="11" fill="#2563eb"/>'
+		. '<path d="M20 13v14M13 20h14" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>'
+		. '<text x="50" y="27" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="800" fill="' . esc_attr( $care_color ) . '">Care<tspan fill="' . esc_attr( $plus_color ) . '">Plus</tspan></text>'
+		. '</svg>';
 }
 add_action( 'after_setup_theme', 'careplus_setup' );
 

@@ -8,7 +8,7 @@ get_header( 'app' ); ?>
 
 <div class="auth-page">
 	<div class="container">
-		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="auth-logo"><?php echo careplus_logo_img( 'site-logo-img--dark' ); ?></a>
+		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="auth-logo"><?php echo careplus_logo_svg( false ); ?></a>
 		<div class="auth-wrap">
 			<div class="auth-card">
 				<h2>Create Your Account</h2>

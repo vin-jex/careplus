@@ -1,6 +1,10 @@
 <?php
 /**
  * Template: single doctor profile (single-ham_doctor.php -> /doctors/{slug})
+ * Public by design -- mirrors the public "Our Doctors" directory and the
+ * public GET /doctors endpoint, so there's nothing here that isn't already
+ * visible elsewhere without logging in.
+ *
  * Real data from GET /wp-json/ham/v1/doctors -- matched by post ID so the
  * fields (specialty, departments, etc.) come from the same shape the API
  * documents, not raw post meta lookups duplicated here.
@@ -21,14 +25,16 @@ while ( have_posts() ) :
 	?>
 
 	<section class="section">
-		<div class="container" style="max-width:760px;">
-			<div class="card" style="overflow:visible;">
-				<img src="<?php echo esc_url( $photo ); ?>" alt="<?php the_title_attribute(); ?>" style="height:280px; object-fit:cover;">
-				<div class="card-body">
+		<div class="container" style="max-width:900px;">
+			<div class="doctor-profile">
+				<div class="doctor-profile-photo">
+					<img src="<?php echo esc_url( $photo ); ?>" alt="<?php the_title_attribute(); ?>">
+				</div>
+				<div class="doctor-profile-body">
 					<span class="eyebrow"><?php echo esc_html( $doctor['specialty'] ?? '' ); ?></span>
 					<h1><?php the_title(); ?></h1>
 					<?php if ( ! empty( $doctor['departments'] ) ) : ?>
-						<p style="color:var(--blue); font-weight:600;">
+						<p class="doctor-profile-dept">
 							<?php echo esc_html( implode( ', ', wp_list_pluck( $doctor['departments'], 'name' ) ) ); ?>
 						</p>
 					<?php endif; ?>

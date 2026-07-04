@@ -1,19 +1,19 @@
-# CarePlus Hospital — WordPress Theme
+# CarePlus Hospital - WordPress Theme
 
 Classic PHP theme for the CarePlus Hospital application: public marketing
 site, authentication (login/registration), appointment booking, doctor
 profiles, and role-gated Admin / Doctor / Patient dashboards. All dynamic
 data is wired to the Hospital Appointment Manager REST API (`ham/v1`) via
-an in-process bridge — see `careplus_api()` in `functions.php`.
+an in-process bridge - see `careplus_api()` in `functions.php`.
 
 ## File structure
 ```
 style.css                     -- WP-required theme header only (see assets/css/main.css for actual styles)
 assets/css/main.css           -- all real styling (design tokens, layout, components, animations)
 assets/js/main.js             -- mobile nav, carousel, calendar/slot loading, dashboard tab switching, scroll reveal
-assets/images/                -- photos and the logo.svg wordmark
+assets/images/                -- photos and favicon assets (the logo/favicon mark is drawn as inline SVG in functions.php, not a file here)
 
-functions.php                 -- theme setup, icon helper, page auto-creation, auth handlers, REST API bridge, admin-post handlers
+functions.php                 -- theme setup, icon helper, logo/favicon SVG, SEO meta, page auto-creation, auth handlers, REST API bridge, admin-post handlers
 header.php / footer.php       -- public site chrome (nav, footer)
 header-app.php / footer-app.php -- minimal chrome for dashboard/app pages (no public nav/footer)
 
@@ -56,7 +56,7 @@ registration both redirect by role via `careplus_dashboard_url_for()`.
 
 ## Connecting to the Hospital Appointment Manager REST API
 `careplus_api( $method, $route, $params )` in `functions.php` dispatches
-`ham/v1` routes in-process via `rest_do_request()` — same permission checks
+`ham/v1` routes in-process via `rest_do_request()` - same permission checks
 and data shapes as `wp-content/plugins/hospital-appointment-manager/API.md`,
 no HTTP round trip or nonce handling needed since it runs in the same
 request as the logged-in page. `careplus_api_get()` is a GET-only shortcut

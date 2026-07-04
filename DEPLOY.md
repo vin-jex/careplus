@@ -35,7 +35,7 @@ Everything browser-based - no terminal needed. Allow ~30 minutes.
      MariaDB's collation set (`wp db export --skip-plugins` or open the .sql file
      and replace `utf8mb4_0900_ai_ci` with `utf8mb4_unicode_ci`).
 3. Still in phpMyAdmin: open the `wp_options` table and edit rows 1–2:
-   - `siteurl` → `https://careplus.rf.gd` (your actual subdomain)
+   - `siteurl` → `https://careplus.ct.ws` (your actual subdomain)
    - `home` → same value
    Without this step the site redirects to localhost and locks you out.
 4. Softaculous created its own tables with a different prefix (e.g. `wpXX_`); the
@@ -44,20 +44,20 @@ Everything browser-based - no terminal needed. Allow ~30 minutes.
 
 ## 5. Fix the remaining URLs
 
-1. Log in at `https://careplus.rf.gd/wp-admin` - use the **seed's** admin login
+1. Log in at `https://careplus.ct.ws/wp-admin` - use the **seed's** admin login
    (`admin` / the password in CREDENTIALS.md), because the imported DB replaced
    the Softaculous user.
 2. Plugins → confirm **Hospital Appointment Manager** is active.
 3. Plugins → Add New → install **Better Search Replace** → Tools → run:
-   - Search: `http://localhost:8000`  Replace: `https://careplus.rf.gd`
+   - Search: `http://localhost:8000`  Replace: `https://careplus.ct.ws`
    - Select all tables, un-tick "dry run", Run.
 4. Settings → Permalinks → **Post name** → Save (regenerates `/api/...` rules).
 
 ## 6. Lock it down & verify
 
 - [ ] Users → change passwords for `admin`, `dr.sarah`, `pat.jones` (they're in a git repo!)
-- [ ] Visit `https://careplus.rf.gd/api/doctors` → should return JSON
-- [ ] Visit `https://careplus.rf.gd/wp-content/plugins/hospital-appointment-manager/docs/`
+- [ ] Visit `https://careplus.ct.ws/api/doctors` → should return JSON
+- [ ] Visit `https://careplus.ct.ws/wp-content/plugins/hospital-appointment-manager/docs/`
       → Swagger UI, "Try it out" works against the live site
 - [ ] Book a test appointment at `/book-appointment`, approve it in wp-admin → CarePlus
 
@@ -73,6 +73,14 @@ Everything browser-based - no terminal needed. Allow ~30 minutes.
 
 ## Updating a live site later
 
-- **Code changes:** re-upload the plugin folder (or zip + extract) over the old one.
+- **Code changes:** pushing to `main` auto-deploys both the plugin and the
+  `careplus-theme` theme via `.github/workflows/deploy.yml` (FTP upload of
+  `wp-content/`). No manual re-upload needed for either one.
+- **First time only:** after the theme's files land on the server via that
+  workflow, activate it once in wp-admin → **Appearance → Themes → CarePlus
+  Hospital → Activate**. InfinityFree's free tier has no SSH/WP-CLI access,
+  so activation itself can't be scripted — everything after that first
+  activation (page auto-creation, menu, etc.) happens automatically the same
+  way it does locally.
 - **Data changes:** either redo the DB import (steps 4–5) or make content changes
   directly in the live wp-admin.

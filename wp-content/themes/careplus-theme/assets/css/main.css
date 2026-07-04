@@ -56,40 +56,24 @@ ul {
   flex-shrink: 0;
 }
 
-.logo-mark {
-  width: 22px;
-  height: 22px;
-  color: var(--blue);
-}
-
-/* logo.svg's source artwork is only 33px tall, so displaying it much larger
-   means visibly upscaled/blurry -- keeping every placement close to that
-   native size is what keeps it looking sharp (there's no higher-res export
-   of this mark to draw from). */
-.site-logo-img {
-  height: 28px;
+/* Inline SVG wordmark (careplus_logo_svg() in functions.php) -- vector, so
+   it's crisp at any size, unlike the old raster logo.svg. */
+.site-logo-svg {
+  height: 32px;
   width: auto;
   display: block;
-}
-
-/* logo.svg is a near-white mark (designed for the navy sidebar/footer); on
-   the white header we recolor it dark via filter instead of boxing it in
-   a badge. */
-.site-logo-img--dark {
-  filter: brightness(0);
-  height: 24px;
 }
 
 .dashboard-sidebar .brand {
   margin-bottom: 28px;
 }
 
-.dashboard-sidebar .brand .site-logo-img {
-  height: 26px;
+.dashboard-sidebar .brand .site-logo-svg {
+  height: 30px;
 }
 
-.footer-grid .site-logo-img {
-  height: 32px;
+.footer-grid .site-logo-svg {
+  height: 34px;
   margin-bottom: 16px;
 }
 
@@ -328,6 +312,18 @@ body:not(.careplus-app) {
   color: var(--navy);
   align-items: center;
   justify-content: center;
+}
+
+.nav-toggle-icon-close {
+  display: none;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-icon-open {
+  display: none;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-icon-close {
+  display: block;
 }
 
 .main-nav-cta {
@@ -695,6 +691,51 @@ body:not(.careplus-app) {
   }
 }
 
+/* ---------- Single doctor profile ---------- */
+.doctor-profile {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 40px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 40px;
+}
+
+.doctor-profile-photo {
+  background: var(--blue-light);
+  border-radius: var(--radius);
+  overflow: hidden;
+  align-self: start;
+}
+
+.doctor-profile-photo img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.doctor-profile-dept {
+  color: var(--blue);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 700px) {
+  .doctor-profile {
+    grid-template-columns: 1fr;
+    padding: 28px;
+  }
+
+  .doctor-profile-photo {
+    max-width: 220px;
+    margin: 0 auto;
+  }
+}
+
 /* ---------- Doctors ---------- */
 .doctor-card {
   text-align: center;
@@ -707,6 +748,44 @@ body:not(.careplus-app) {
   object-fit: contain;
   object-position: top center;
   background: var(--white);
+}
+
+/* Doctors archive (/doctors) */
+.doctor-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: -24px 0 40px;
+}
+
+.doctor-filter-btn {
+  appearance: none;
+  background: #fff;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.doctor-filter-btn:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.doctor-filter-btn.is-active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.doctors-archive-grid .doctor-card.is-hidden {
+  display: none;
 }
 
 .doctor-card h4 {
@@ -902,6 +981,11 @@ body:not(.careplus-app) {
   .footer-grid {
     grid-template-columns: 1fr;
   }
+
+  .auth-page .container {
+    max-width: none;
+    width: 100%;
+  }
 }
 
 /* =========================================================
@@ -916,21 +1000,25 @@ body:not(.careplus-app) {
   justify-content: center;
   padding: 40px 0;
 }
+
 .auth-page .container {
   display: flex;
   flex-direction: column;
   align-items: center;
+  max-width: 550px;
+  width: 100%;
 }
+
 .auth-logo {
   display: block;
   margin-bottom: 24px;
 }
+
 .auth-wrap {
   min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 24px;
   width: 100%;
 }
 
@@ -941,7 +1029,6 @@ body:not(.careplus-app) {
   box-shadow: var(--shadow);
   padding: 40px;
   width: 100%;
-  max-width: 420px;
 }
 
 .auth-card h2 {
@@ -1163,6 +1250,7 @@ body:not(.careplus-app) {
     width: 100%;
     height: auto;
   }
+
   .dashboard-topbar {
     position: static;
     left: 0;
@@ -1178,7 +1266,11 @@ body:not(.careplus-app) {
   margin-bottom: 20px;
 }
 
-.topbar-title { font-weight: 700; font-size: 15px; color: var(--text-dark); }
+.topbar-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text-dark);
+}
 
 .topbar-user {
   display: flex;
@@ -1206,15 +1298,33 @@ body:not(.careplus-app) {
   flex-shrink: 0;
 }
 
-.topbar-user-name { font-size: 13px; font-weight: 600; line-height:1.3; }
-.topbar-user-role { font-size: 11px; color: var(--text-muted); display:block; }
+.topbar-user-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.topbar-user-role {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: block;
+}
 
 .topbar-logout {
-  display: flex; align-items:center; justify-content:center;
-  width: 36px; height:36px; border-radius:50%;
-  color: var(--text-muted); transition: background .15s ease, color .15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--text-muted);
+  transition: background .15s ease, color .15s ease;
 }
-.topbar-logout:hover{ background:#fee2e2; color:#dc2626; }
+
+.topbar-logout:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
 
 .dashboard-nav {
   flex: 1;
@@ -1423,24 +1533,78 @@ button.action-reject {
 }
 
 /* Generic WP content pages (Privacy Policy, Terms, etc.) */
-.entry-content{ color: var(--text-muted); font-size:15px; line-height:1.8; }
-.entry-content h2, .entry-content h3{ color: var(--text-dark); margin-top:32px; }
-.entry-content p{ margin-bottom:16px; }
-.entry-content ul{ list-style:disc; margin:0 0 16px 20px; }
-.entry-content ol{ list-style:decimal; margin:0 0 16px 20px; }
-.entry-content li{ margin-bottom:6px; }
-.entry-content a{ color: var(--blue); text-decoration:underline; }
+.entry-content {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.entry-content h2,
+.entry-content h3 {
+  color: var(--text-dark);
+  margin-top: 32px;
+}
+
+.entry-content p {
+  margin-bottom: 16px;
+}
+
+.entry-content ul {
+  list-style: disc;
+  margin: 0 0 16px 20px;
+}
+
+.entry-content ol {
+  list-style: decimal;
+  margin: 0 0 16px 20px;
+}
+
+.entry-content li {
+  margin-bottom: 6px;
+}
+
+.entry-content a {
+  color: var(--blue);
+  text-decoration: underline;
+}
 
 /* FAQ accordion */
-.faq-item{ border:1px solid var(--border); border-radius: var(--radius); margin-bottom:12px; overflow:hidden; }
-.faq-item summary{
-  padding:16px 20px; font-weight:600; cursor:pointer; list-style:none;
-  display:flex; align-items:center; justify-content:space-between;
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  overflow: hidden;
 }
-.faq-item summary::-webkit-details-marker{ display:none; }
-.faq-item summary::after{ content:'+'; font-size:20px; color: var(--blue); font-weight:400; }
-.faq-item[open] summary::after{ content:'\2212'; }
-.faq-item p{ padding:0 20px 18px; margin:0; }
+
+.faq-item summary {
+  padding: 16px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: '+';
+  font-size: 20px;
+  color: var(--blue);
+  font-weight: 400;
+}
+
+.faq-item[open] summary::after {
+  content: '\2212';
+}
+
+.faq-item p {
+  padding: 0 20px 18px;
+  margin: 0;
+}
 
 /* Profile page */
 .profile-card {
@@ -1569,6 +1733,11 @@ button.action-reject {
    MOBILE FINE-TUNING
    ========================================================= */
 @media (max-width:600px) {
+  .container {
+    max-width: none;
+    padding: 0 16px;
+  }
+
   .section {
     padding: 48px 0;
   }
@@ -1609,13 +1778,13 @@ button.action-reject {
     margin-bottom: 12px;
   }
 
-  .auth-card {
-    padding: 28px 22px;
-  }
-
   .contact-info,
   .contact-form {
     padding: 32px 24px;
+  }
+
+  .auth-card {
+    padding: 28px 22px;
   }
 }
 
@@ -1690,64 +1859,193 @@ button.action-reject {
    CUSTOM SELECT (progressive enhancement over a real <select>,
    which stays in the DOM -- hidden -- so forms submit normally)
    ========================================================= */
-.cp-select{ position:relative; }
-.cp-select-native{
-  position:absolute; opacity:0; pointer-events:none; width:1px; height:1px; overflow:hidden;
+.cp-select {
+  position: relative;
 }
-.cp-select-trigger{
-  width:100%; text-align:left; padding:10px 36px 10px 14px; border:1px solid var(--border); border-radius:8px;
-  background:#fff; font-size:14px; font-family:inherit; color: var(--text-dark); cursor:pointer;
-  display:flex; align-items:center; justify-content:space-between; gap:8px;
+
+.cp-select-native {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.cp-select-trigger {
+  width: 100%;
+  text-align: left;
+  padding: 10px 36px 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-dark);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   transition: border-color .15s ease, box-shadow .15s ease;
 }
-.cp-select-trigger:hover{ border-color: var(--blue); }
+
+.cp-select-trigger:hover {
+  border-color: var(--blue);
+}
+
 .cp-select.is-open .cp-select-trigger,
-.cp-select-trigger:focus-visible{
-  outline:none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-light);
+.cp-select-trigger:focus-visible {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-light);
 }
-.cp-select-trigger::after{
-  content:''; width:7px; height:7px; border-right:2px solid var(--text-muted); border-bottom:2px solid var(--text-muted);
-  transform: rotate(45deg); transition: transform .15s ease; flex-shrink:0; margin-top:-4px;
+
+.cp-select-trigger::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: rotate(45deg);
+  transition: transform .15s ease;
+  flex-shrink: 0;
+  margin-top: -4px;
 }
-.cp-select.is-open .cp-select-trigger::after{ transform: rotate(-135deg); margin-top:2px; }
-.cp-select-list{
-  position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:20;
-  background:#fff; border:1px solid var(--border); border-radius:8px; box-shadow: var(--shadow);
-  max-height:220px; overflow-y:auto; padding:6px; display:none;
+
+.cp-select.is-open .cp-select-trigger::after {
+  transform: rotate(-135deg);
+  margin-top: 2px;
 }
-.cp-select.is-open .cp-select-list{ display:block; animation: careplus-slide-down .15s ease; }
-.cp-select-option{ padding:9px 10px; border-radius:6px; font-size:14px; cursor:pointer; }
-.cp-select-option:hover, .cp-select-option.is-focused{ background: var(--blue-light); }
-.cp-select-option.is-selected{ background: var(--blue); color:#fff; font-weight:600; }
+
+.cp-select-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 6px;
+  display: none;
+}
+
+.cp-select.is-open .cp-select-list {
+  display: block;
+  animation: careplus-slide-down .15s ease;
+}
+
+.cp-select-option {
+  padding: 9px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cp-select-option:hover,
+.cp-select-option.is-focused {
+  background: var(--blue-light);
+}
+
+.cp-select-option.is-selected {
+  background: var(--blue);
+  color: #fff;
+  font-weight: 600;
+}
 
 /* =========================================================
    MODALS (native <dialog> -- no JS library needed)
    ========================================================= */
-.cp-modal{
-  border:none; border-radius: var(--radius-lg); box-shadow: 0 20px 50px rgba(10,30,63,.25);
-  padding:28px; width:100%; max-width:480px; margin:auto;
+.cp-modal {
+  border: none;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 50px rgba(10, 30, 63, .25);
+  padding: 28px;
+  width: 100%;
+  max-width: 480px;
+  margin: auto;
 }
-.cp-modal[open]{ animation: careplus-modal-in .18s ease; }
-.cp-modal::backdrop{ background: rgba(10,20,40,.55); animation: careplus-fade-in .18s ease; }
-.cp-modal h3{ margin-bottom:8px; }
-.cp-modal p{ margin-bottom:0; }
-.cp-modal-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:24px; }
-.cp-modal-form{ max-width:640px; }
-.cp-modal-form .profile-grid{ margin-bottom:8px; }
 
-@keyframes careplus-modal-in{
-  from{ opacity:0; transform: translateY(12px) scale(.98); }
-  to{ opacity:1; transform:none; }
+.cp-modal[open] {
+  animation: careplus-modal-in .18s ease;
+}
+
+.cp-modal::backdrop {
+  background: rgba(10, 20, 40, .55);
+  animation: careplus-fade-in .18s ease;
+}
+
+.cp-modal h3 {
+  margin-bottom: 8px;
+}
+
+.cp-modal p {
+  margin-bottom: 0;
+}
+
+.cp-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.cp-modal-form {
+  max-width: 640px;
+}
+
+.cp-modal-form .profile-grid {
+  margin-bottom: 8px;
+}
+
+@keyframes careplus-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* =========================================================
    BUTTON LOADING STATE
    ========================================================= */
-.btn.is-loading{ pointer-events:none; opacity:.75; position:relative; color:transparent !important; }
-.btn.is-loading::after{
-  content:''; position:absolute; left:50%; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px;
-  border:2px solid currentColor; border-right-color:transparent; border-radius:50%;
-  color:#fff; animation: careplus-spin .6s linear infinite;
+.btn.is-loading {
+  pointer-events: none;
+  opacity: .75;
+  position: relative;
+  color: transparent !important;
 }
-.btn-outline.is-loading::after, .btn-white.is-loading::after{ color: var(--navy); }
-@keyframes careplus-spin{ to{ transform:rotate(360deg); } }
+
+.btn.is-loading::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  color: #fff;
+  animation: careplus-spin .6s linear infinite;
+}
+
+.btn-outline.is-loading::after,
+.btn-white.is-loading::after {
+  color: var(--navy);
+}
+
+@keyframes careplus-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
