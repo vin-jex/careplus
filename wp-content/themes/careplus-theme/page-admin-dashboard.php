@@ -24,7 +24,10 @@ $reports      = careplus_api_get( '/reports' );
 function careplus_approve_reject_links( $apt ) {
 	$approve = wp_nonce_url( admin_url( 'admin-post.php?action=careplus_appointment_status&id=' . $apt['id'] . '&status=approved' ), 'careplus_appointment_status_' . $apt['id'] );
 	$reject  = wp_nonce_url( admin_url( 'admin-post.php?action=careplus_appointment_status&id=' . $apt['id'] . '&status=rejected' ), 'careplus_appointment_status_' . $apt['id'] );
-	return '<a href="' . esc_url( $approve ) . '" class="action-approve">Approve</a><a href="' . esc_url( $reject ) . '" class="action-reject">Reject</a>';
+	return '<div class="row-actions">'
+		. '<a href="' . esc_url( $approve ) . '" class="action-approve" data-confirm="The patient will be notified that their appointment is approved." data-confirm-title="Approve appointment?" data-confirm-label="Approve">Approve</a>'
+		. '<a href="' . esc_url( $reject ) . '" class="action-reject" data-confirm="The patient will be notified that their appointment is rejected." data-confirm-title="Reject appointment?" data-confirm-label="Reject">Reject</a>'
+		. '</div>';
 }
 
 /** "Edit" buttons that open the shared modal pre-filled via data-field-* attributes (see assets/js/main.js). */
@@ -71,8 +74,12 @@ function careplus_service_edit_button( $service ) {
 get_header( 'app' ); ?>
 
 <div class="dashboard-wrap">
+	<div class="dashboard-sidebar-backdrop"></div>
 	<aside class="dashboard-sidebar">
-		<div class="brand"><?php echo careplus_logo_svg(); ?></div>
+		<div class="brand-row">
+			<div class="brand"><?php echo careplus_logo_svg(); ?></div>
+			<button type="button" class="dashboard-sidebar-close" aria-label="Close menu"><?php echo careplus_icon('close'); ?></button>
+		</div>
 
 		<nav class="dashboard-nav">
 			<a href="#" data-section="dashboard" class="active"><?php echo careplus_icon('home'); ?> Dashboard</a>
@@ -84,11 +91,15 @@ get_header( 'app' ); ?>
 			<a href="#" data-section="news"><?php echo careplus_icon('megaphone'); ?> News &amp; Announcements</a>
 			<a href="#" data-section="reports"><?php echo careplus_icon('chart'); ?> Reports</a>
 			<a href="<?php echo esc_url( home_url( '/profile' ) ); ?>"><?php echo careplus_icon('user-circle'); ?> Profile / Settings</a>
+			<a href="<?php echo esc_url( wp_logout_url( home_url( '/login' ) ) ); ?>" class="dashboard-nav-logout" data-confirm="You will be signed out of your account." data-confirm-title="Log out?" data-confirm-label="Log Out"><?php echo careplus_icon('logout'); ?> Logout</a>
 		</nav>
 	</aside>
 
 	<div class="dashboard-topbar">
-		<span class="topbar-title">Admin Portal</span>
+		<div class="topbar-left">
+			<button type="button" class="dashboard-nav-toggle" aria-label="Menu" aria-expanded="false"><?php echo careplus_icon('menu'); ?></button>
+			<span class="topbar-title">Admin Portal</span>
+		</div>
 		<div class="topbar-user">
 			<a href="<?php echo esc_url( home_url( '/profile' ) ); ?>" class="topbar-user-link">
 				<div class="avatar"><?php echo esc_html( careplus_initials( $current_user->display_name ) ); ?></div>
@@ -238,8 +249,10 @@ get_header( 'app' ); ?>
 								<td><?php echo esc_html( $doc['specialty'] ?: '-' ); ?></td>
 								<td><?php echo esc_html( $doc['departments'][0]['name'] ?? '-' ); ?></td>
 								<td>
-									<?php echo careplus_doctor_edit_button( $doc ); // phpcs:ignore ?> |
-									<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=careplus_doctor_delete&id=' . $doc['id'] ), 'careplus_doctor_delete_' . $doc['id'] ) ); ?>" class="action-reject" data-confirm="This will permanently remove the doctor profile. This cannot be undone." data-confirm-title="Delete doctor?" data-confirm-label="Delete">Delete</a>
+									<div class="row-actions">
+										<?php echo careplus_doctor_edit_button( $doc ); // phpcs:ignore ?>
+										<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=careplus_doctor_delete&id=' . $doc['id'] ), 'careplus_doctor_delete_' . $doc['id'] ) ); ?>" class="action-reject" data-confirm="This will permanently remove the doctor profile. This cannot be undone." data-confirm-title="Delete doctor?" data-confirm-label="Delete">Delete</a>
+									</div>
 								</td>
 							</tr>
 						<?php endforeach; ?>
@@ -266,8 +279,10 @@ get_header( 'app' ); ?>
 								<td><?php echo esc_html( $dept['head'] ?: '-' ); ?></td>
 								<td><?php echo esc_html( $dept['doctors'] ); ?></td>
 								<td>
-									<?php echo careplus_department_edit_button( $dept ); // phpcs:ignore ?> |
-									<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=careplus_department_delete&id=' . $dept['id'] ), 'careplus_department_delete_' . $dept['id'] ) ); ?>" class="action-reject" data-confirm="Doctors assigned to this department will be unassigned. This cannot be undone." data-confirm-title="Delete department?" data-confirm-label="Delete">Delete</a>
+									<div class="row-actions">
+										<?php echo careplus_department_edit_button( $dept ); // phpcs:ignore ?>
+										<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=careplus_department_delete&id=' . $dept['id'] ), 'careplus_department_delete_' . $dept['id'] ) ); ?>" class="action-reject" data-confirm="Doctors assigned to this department will be unassigned. This cannot be undone." data-confirm-title="Delete department?" data-confirm-label="Delete">Delete</a>
+									</div>
 								</td>
 							</tr>
 						<?php endforeach; ?>
@@ -292,14 +307,16 @@ get_header( 'app' ); ?>
 								<td><?php echo esc_html( implode( ', ', $u->roles ) ); ?></td>
 								<td><?php echo esc_html( date_i18n( 'M j, Y', strtotime( $u->user_registered ) ) ); ?></td>
 								<td>
-									<button type="button" class="action-link" data-open-modal="user-modal" data-modal-title="Edit User"
-										data-field-user_id="<?php echo esc_attr( $u->ID ); ?>"
-										data-field-name="<?php echo esc_attr( $u->display_name ); ?>"
-										data-field-email="<?php echo esc_attr( $u->user_email ); ?>"
-										data-field-role="<?php echo esc_attr( $u->roles[0] ?? 'patient' ); ?>">Edit</button>
-									<?php if ( $u->ID !== get_current_user_id() ) : ?>
-										| <a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=careplus_user_delete&id=' . $u->ID ), 'careplus_user_delete_' . $u->ID ) ); ?>" class="action-reject" data-confirm="This permanently deletes the account. This cannot be undone." data-confirm-title="Delete user?" data-confirm-label="Delete">Delete</a>
-									<?php endif; ?>
+									<div class="row-actions">
+										<button type="button" class="action-link" data-open-modal="user-modal" data-modal-title="Edit User"
+											data-field-user_id="<?php echo esc_attr( $u->ID ); ?>"
+											data-field-name="<?php echo esc_attr( $u->display_name ); ?>"
+											data-field-email="<?php echo esc_attr( $u->user_email ); ?>"
+											data-field-role="<?php echo esc_attr( $u->roles[0] ?? 'patient' ); ?>">Edit</button>
+										<?php if ( $u->ID !== get_current_user_id() ) : ?>
+											<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=careplus_user_delete&id=' . $u->ID ), 'careplus_user_delete_' . $u->ID ) ); ?>" class="action-reject" data-confirm="This permanently deletes the account. This cannot be undone." data-confirm-title="Delete user?" data-confirm-label="Delete">Delete</a>
+										<?php endif; ?>
+									</div>
 								</td>
 							</tr>
 						<?php endforeach; ?>
@@ -322,8 +339,10 @@ get_header( 'app' ); ?>
 								<td><?php echo esc_html( $service->post_title ); ?></td>
 								<td><?php echo 'publish' === $service->post_status ? '<span class="badge badge-approved">Active</span>' : '<span class="badge badge-pending">Draft</span>'; ?></td>
 								<td>
-									<?php echo careplus_service_edit_button( $service ); // phpcs:ignore ?> |
-									<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=careplus_service_delete&id=' . $service->ID ), 'careplus_service_delete_' . $service->ID ) ); ?>" class="action-reject" data-confirm="This will remove the service from the site. This cannot be undone." data-confirm-title="Delete service?" data-confirm-label="Delete">Delete</a>
+									<div class="row-actions">
+										<?php echo careplus_service_edit_button( $service ); // phpcs:ignore ?>
+										<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=careplus_service_delete&id=' . $service->ID ), 'careplus_service_delete_' . $service->ID ) ); ?>" class="action-reject" data-confirm="This will remove the service from the site. This cannot be undone." data-confirm-title="Delete service?" data-confirm-label="Delete">Delete</a>
+									</div>
 								</td>
 							</tr>
 						<?php endforeach; ?>
@@ -349,11 +368,13 @@ get_header( 'app' ); ?>
 								<td><?php echo esc_html( $post->post_title ); ?></td>
 								<td><?php echo esc_html( get_the_date( 'M j, Y', $post ) ); ?></td>
 								<td>
-									<button type="button" class="action-link" data-open-modal="news-modal" data-modal-title="Edit Post"
-										data-field-news_id="<?php echo esc_attr( $post->ID ); ?>"
-										data-field-title="<?php echo esc_attr( $post->post_title ); ?>"
-										data-field-content="<?php echo esc_attr( $post->post_content ); ?>">Edit</button>
-									| <a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=careplus_news_delete&id=' . $post->ID ), 'careplus_news_delete_' . $post->ID ) ); ?>" class="action-reject" data-confirm="This will remove the post. This cannot be undone." data-confirm-title="Delete post?" data-confirm-label="Delete">Delete</a>
+									<div class="row-actions">
+										<button type="button" class="action-link" data-open-modal="news-modal" data-modal-title="Edit Post"
+											data-field-news_id="<?php echo esc_attr( $post->ID ); ?>"
+											data-field-title="<?php echo esc_attr( $post->post_title ); ?>"
+											data-field-content="<?php echo esc_attr( $post->post_content ); ?>">Edit</button>
+										<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=careplus_news_delete&id=' . $post->ID ), 'careplus_news_delete_' . $post->ID ) ); ?>" class="action-reject" data-confirm="This will remove the post. This cannot be undone." data-confirm-title="Delete post?" data-confirm-label="Delete">Delete</a>
+									</div>
 								</td>
 							</tr>
 						<?php endforeach; ?>

@@ -2,6 +2,7 @@
 CREDENTIALS.md
 wp-config.php
 .env
+.env.*
 .claude
 
 # WordPress core - downloadable, not project work (only wp-content is ours)

@@ -46,19 +46,27 @@ if ( $is_admin ) {
 get_header( 'app' ); ?>
 
 <div class="dashboard-wrap">
+	<div class="dashboard-sidebar-backdrop"></div>
 	<aside class="dashboard-sidebar">
-		<div class="brand"><?php echo careplus_logo_svg(); ?></div>
+		<div class="brand-row">
+			<div class="brand"><?php echo careplus_logo_svg(); ?></div>
+			<button type="button" class="dashboard-sidebar-close" aria-label="Close menu"><?php echo careplus_icon('close'); ?></button>
+		</div>
 
 		<nav class="dashboard-nav">
 			<?php foreach ( $nav_items as $item ) : ?>
 				<a href="<?php echo esc_url( add_query_arg( 'section', $item['section'], home_url( $back_to ) ) ); ?>"><?php echo careplus_icon( $item['icon'] ); ?> <?php echo $item['label']; // phpcs:ignore ?></a>
 			<?php endforeach; ?>
 			<a href="#" class="active"><?php echo careplus_icon('user-circle'); ?> Profile / Settings</a>
+			<a href="<?php echo esc_url( wp_logout_url( home_url( '/login' ) ) ); ?>" class="dashboard-nav-logout" data-confirm="You will be signed out of your account." data-confirm-title="Log out?" data-confirm-label="Log Out"><?php echo careplus_icon('logout'); ?> Logout</a>
 		</nav>
 	</aside>
 
 	<div class="dashboard-topbar">
-		<span class="topbar-title"><?php echo esc_html( $portal_label ); ?></span>
+		<div class="topbar-left">
+			<button type="button" class="dashboard-nav-toggle" aria-label="Menu" aria-expanded="false"><?php echo careplus_icon('menu'); ?></button>
+			<span class="topbar-title"><?php echo esc_html( $portal_label ); ?></span>
+		</div>
 		<div class="topbar-user">
 			<a href="<?php echo esc_url( home_url( '/profile' ) ); ?>" class="topbar-user-link">
 				<div class="avatar"><?php echo esc_html( careplus_initials( $doctor['name'] ?? $me['name'] ?? '' ) ); ?></div>

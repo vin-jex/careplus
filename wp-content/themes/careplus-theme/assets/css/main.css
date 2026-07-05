@@ -223,7 +223,7 @@ body:not(.careplus-app) {
   justify-content: space-between;
   max-width: 900px;
   margin: 0 auto;
-  padding: 10px 24px;
+  padding: 10px 24px !important;
   border-radius: 999px;
   background: rgba(255, 255, 255, .7);
   border: 1px solid rgba(255, 255, 255, .6);
@@ -235,7 +235,14 @@ body:not(.careplus-app) {
 
 @media (max-width: 900px) {
   body:not(.careplus-app) {
-    padding-top: 78px;
+    padding-top: 92px;
+  }
+
+  /* The collapsed bar (logo + hamburger) reads as cramped at this width --
+     a bit more breathing room top/bottom fixes it without touching the
+     desktop layout. */
+  .header-inner {
+    padding: 16px 20px !important;
   }
 }
 
@@ -881,7 +888,9 @@ body:not(.careplus-app) {
   border: 1px solid var(--border);
   border-radius: 8px;
   font-family: inherit;
-  font-size: 14px;
+  /* 16px minimum -- anything smaller makes iOS Safari zoom the page in on
+     focus, which then has to be manually zoomed back out. */
+  font-size: 16px;
 }
 
 @media (max-width:900px) {
@@ -1054,7 +1063,7 @@ body:not(.careplus-app) {
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 16px;
   background: #f3f4f6;
 }
 
@@ -1156,7 +1165,7 @@ body:not(.careplus-app) {
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 16px;
   width: 100%;
 }
 
@@ -1244,17 +1253,112 @@ body:not(.careplus-app) {
   z-index: 30;
 }
 
+/* Off-canvas drawer trigger + scrim -- hidden on desktop, where the sidebar
+   is always visible. */
+.dashboard-nav-toggle {
+  display: none;
+}
+
+.dashboard-sidebar-backdrop {
+  display: none;
+}
+
+.dashboard-sidebar-close {
+  display: none;
+}
+
 @media (max-width: 900px) {
+
+  /* The sidebar becomes a fixed off-canvas drawer instead of an inline block
+     sitting above the topbar/content -- previously it rendered as a long
+     static list at the very top of the page, forcing a scroll past the
+     entire nav just to reach the dashboard content. */
   .dashboard-sidebar {
-    position: static;
-    width: 100%;
-    height: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px;
+    max-width: 82vw;
+    height: 100vh;
+    transform: translateX(-100%);
+    transition: transform .25s ease;
+    z-index: 210;
+    box-shadow: 0 0 40px rgba(0, 0, 0, .3);
   }
 
-  .dashboard-topbar {
-    position: static;
-    left: 0;
+  .dashboard-sidebar.is-open {
+    transform: translateX(0);
   }
+
+  .dashboard-sidebar-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: 0;
+    padding: 6px;
+    color: #dfe6f5;
+    cursor: pointer;
+  }
+
+  .dashboard-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 20, 40, .5);
+    z-index: 205;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+  }
+
+  .dashboard-sidebar-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Stays fixed (not static) here too -- otherwise the menu toggle itself
+     scrolls out of reach the moment the dashboard content scrolls, which
+     defeats the drawer entirely. */
+  .dashboard-topbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    padding: 0 16px;
+    box-shadow: 0 2px 12px rgba(10, 30, 63, .06);
+  }
+
+  .dashboard-nav-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: 0;
+    padding: 6px;
+    color: var(--text-dark);
+    cursor: pointer;
+  }
+
+  /* The topbar was cramming title + full name/role + avatar + a separate
+     logout icon into one row -- too much for a small screen. Keep it to a
+     menu toggle, the portal title, and the avatar; logout moves into the
+     drawer's nav as a normal menu item instead of its own icon. */
+  .topbar-user-name,
+  .topbar-user-role,
+  .topbar-logout {
+    display: none !important;
+  }
+
+  .dashboard-nav a.dashboard-nav-logout {
+    display: flex !important;
+  }
+}
+
+.dashboard-sidebar .brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
 }
 
 .dashboard-sidebar .brand {
@@ -1263,13 +1367,24 @@ body:not(.careplus-app) {
   gap: 8px;
   font-weight: 800;
   color: #fff;
-  margin-bottom: 20px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .topbar-title {
   font-weight: 700;
   font-size: 15px;
   color: var(--text-dark);
+}
+
+/* Only ever shown on mobile (see the 900px media query) -- on desktop the
+   topbar's own logout icon covers this. */
+.dashboard-nav a.dashboard-nav-logout {
+  display: none;
 }
 
 .topbar-user {
@@ -1366,7 +1481,9 @@ body:not(.careplus-app) {
 @media (max-width: 900px) {
   .dashboard-main {
     margin-left: 0;
-    margin-top: 0;
+    /* The topbar is fixed here too now (see the .dashboard-topbar rule
+       above), so content still needs to clear it. */
+    margin-top: var(--topbar-h);
   }
 }
 
@@ -1469,6 +1586,89 @@ table.data-table tr:last-child td {
   border-bottom: none;
 }
 
+/* Below 700px, tables become stacked cards instead of a horizontally
+   scrolling grid -- a scrollbar on a data table is not a reasonable
+   interaction on a phone. Each <td> gets its column header re-shown as a
+   label via ::before; the label text itself is filled in by JS reading the
+   <thead> once at load (see assets/js/main.js), so no template had to be
+   hand-edited with data-label attributes. */
+@media (max-width: 700px) {
+  .panel {
+    overflow-x: visible;
+  }
+
+  table.data-table {
+    min-width: 0;
+  }
+
+  table.data-table thead {
+    display: none;
+  }
+
+  table.data-table,
+  table.data-table tbody,
+  table.data-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  table.data-table tr {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px 14px;
+    margin-bottom: 12px;
+  }
+
+  table.data-table tr:last-child {
+    margin-bottom: 0;
+  }
+
+  table.data-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    text-align: right;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Last cell in each card shouldn't have a trailing divider -- there's
+     nothing below it inside the card. */
+  table.data-table tr td:last-child {
+    border-bottom: none;
+  }
+
+  table.data-table td[colspan] {
+    display: block;
+    text-align: center;
+  }
+
+  table.data-table td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  /* The Action cell holds buttons, not a label/value pair -- let it take
+     the full card width instead of being squeezed against a text label. */
+  table.data-table td[data-label="Action"] {
+    display: block;
+    text-align: left;
+    padding-top: 12px;
+  }
+
+  table.data-table td[data-label="Action"]::before {
+    content: none;
+  }
+
+  table.data-table td[data-label="Action"] .row-actions {
+    justify-content: flex-start;
+  }
+}
+
 .badge {
   display: inline-block;
   padding: 4px 10px;
@@ -1493,36 +1693,64 @@ table.data-table tr:last-child td {
   color: #991b1b;
 }
 
-.action-approve {
-  color: #16a34a;
+/* A table row's actions are a set of small pill buttons in a flex row (gap
+   provides the spacing -- no more manually-typed "|" separators between
+   Edit/Delete/Approve/Reject). */
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-approve,
+.action-reject,
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
   font-weight: 600;
   font-size: 12px;
-  margin-right: 8px;
+  white-space: nowrap;
+  transition: background .15s ease, opacity .15s ease;
+}
+
+.action-approve {
+  color: #16a34a;
+  background: #dcfce7;
+}
+
+.action-approve:hover {
+  background: #bbf7d0;
 }
 
 .action-reject {
   color: #dc2626;
-  font-weight: 600;
-  font-size: 12px;
+  background: #fee2e2;
+}
+
+.action-reject:hover {
+  background: #fecaca;
 }
 
 .action-link {
   color: var(--blue);
-  font-weight: 600;
-  font-size: 12px;
+  background: var(--blue-light);
+}
+
+.action-link:hover {
+  background: #d9e6fd;
 }
 
 /* Some of these are <button type="button"> (they open a modal instead of
-   navigating), so strip the native button chrome and make them look
-   identical to the <a> versions. */
+   navigating), so strip the native button chrome -- the pill styling above
+   already makes them look identical to the <a> versions. */
 button.action-link,
 button.action-approve,
 button.action-reject {
   appearance: none;
-  background: none;
   border: none;
-  padding: 0;
-  margin: 0;
   cursor: pointer;
   font-family: inherit;
 }
@@ -2011,6 +2239,39 @@ button.action-reject {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Below 700px, modals become bottom-anchored drawers instead of centered
+   dialogs -- easier to reach one-handed and a more native mobile pattern. */
+@media (max-width: 700px) {
+  .cp-modal {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 20px 20px 0 0;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .cp-modal[open] {
+    animation: careplus-drawer-in .22s ease;
+  }
+}
+
+@keyframes careplus-drawer-in {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
   }
 }
 

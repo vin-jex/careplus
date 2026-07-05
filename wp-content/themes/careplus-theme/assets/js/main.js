@@ -13,12 +13,40 @@ document.addEventListener('DOMContentLoaded', function () {
 	toggle.addEventListener('click', function () {
 		setOpen(!nav.classList.contains('is-open'));
 	});
-	// Only an outside click (or the toggle button itself) closes the menu --
-	// clicking anything inside it, including nav links, should not.
+	// An outside click (or the toggle button itself) closes the menu, and so
+	// does picking any link inside it -- leaving it open after navigating
+	// away just means the next page loads with the menu already up.
 	document.addEventListener('click', function (e) {
 		if (!nav.classList.contains('is-open')) return;
 		if (nav.contains(e.target) || toggle.contains(e.target)) return;
 		setOpen(false);
+	});
+	nav.querySelectorAll('a').forEach(function (link) {
+		link.addEventListener('click', function () { setOpen(false); });
+	});
+});
+
+// Dashboard sidebar: off-canvas drawer on mobile (see the 900px breakpoint
+// in main.css). Opens via the topbar's hamburger, closes via its own close
+// button, the backdrop, or picking a nav link/section.
+document.addEventListener('DOMContentLoaded', function () {
+	var toggle = document.querySelector('.dashboard-nav-toggle');
+	var sidebar = document.querySelector('.dashboard-sidebar');
+	var backdrop = document.querySelector('.dashboard-sidebar-backdrop');
+	var closeBtn = document.querySelector('.dashboard-sidebar-close');
+	if (!toggle || !sidebar || !backdrop) return;
+
+	function setOpen(open) {
+		sidebar.classList.toggle('is-open', open);
+		backdrop.classList.toggle('is-open', open);
+		toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+	}
+
+	toggle.addEventListener('click', function () { setOpen(true); });
+	backdrop.addEventListener('click', function () { setOpen(false); });
+	if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false); });
+	sidebar.querySelectorAll('a').forEach(function (link) {
+		link.addEventListener('click', function () { setOpen(false); });
 	});
 });
 
@@ -331,6 +359,47 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	document.querySelectorAll('select').forEach(enhance);
+});
+
+// Mobile card view for data tables: read each column's header text once and
+// stamp it onto every cell in that column as data-label, which main.css then
+// re-shows via ::before at narrow widths. Keeps every dashboard table's PHP
+// template untouched -- the label wiring lives in one place instead of every
+// <td>.
+document.addEventListener('DOMContentLoaded', function () {
+	document.querySelectorAll('table.data-table').forEach(function (table) {
+		var headers = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) {
+			return th.textContent.trim();
+		});
+		if (!headers.length) return;
+		table.querySelectorAll('tbody tr').forEach(function (row) {
+			Array.prototype.forEach.call(row.querySelectorAll('td'), function (td, i) {
+				if (!td.hasAttribute('colspan') && headers[i]) td.setAttribute('data-label', headers[i]);
+			});
+		});
+	});
+});
+
+// Modals/drawers: a click on the backdrop closes the <dialog>, same as
+// data-modal-cancel -- except while a form inside it is mid-submit, where an
+// accidental outside tap shouldn't dismiss a save that's already in flight.
+document.addEventListener('DOMContentLoaded', function () {
+	document.querySelectorAll('dialog').forEach(function (dialog) {
+		var form = dialog.querySelector('form');
+		if (form) {
+			form.addEventListener('submit', function () {
+				dialog.dataset.busy = '1';
+			});
+		}
+		dialog.addEventListener('click', function (e) {
+			if (e.target !== dialog) return;
+			if (dialog.dataset.busy === '1') return;
+			dialog.close();
+		});
+		dialog.addEventListener('close', function () {
+			delete dialog.dataset.busy;
+		});
+	});
 });
 
 // Doctors archive (/doctors): filter the grid by department.
