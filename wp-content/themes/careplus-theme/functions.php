@@ -35,6 +35,34 @@ function careplus_setup() {
 add_filter( 'show_admin_bar', '__return_false' );
 
 /**
+ * Route wp_mail() (password resets, appointment notifications) through
+ * Resend's SMTP relay. Both InfinityFree and local dev block/no-op plain
+ * PHP mail(), so without this nothing ever gets delivered. Credentials come
+ * from constants defined in wp-config.php (RESEND_API_KEY/FROM_EMAIL/FROM_NAME);
+ * if they're not set (e.g. not configured yet on this environment), leave
+ * wp_mail() alone rather than breaking it.
+ */
+if ( defined( 'RESEND_API_KEY' ) && defined( 'RESEND_FROM_EMAIL' ) ) {
+	add_action( 'phpmailer_init', function ( $phpmailer ) {
+		$phpmailer->isSMTP();
+		$phpmailer->Host       = 'smtp.resend.com';
+		$phpmailer->Port       = 465;
+		$phpmailer->SMTPAuth   = true;
+		$phpmailer->SMTPSecure = 'ssl';
+		$phpmailer->Username   = 'resend';
+		$phpmailer->Password   = RESEND_API_KEY;
+		$phpmailer->setFrom( RESEND_FROM_EMAIL, defined( 'RESEND_FROM_NAME' ) ? RESEND_FROM_NAME : 'CarePlus' );
+	} );
+
+	add_filter( 'wp_mail_from', function () {
+		return RESEND_FROM_EMAIL;
+	} );
+	add_filter( 'wp_mail_from_name', function () {
+		return defined( 'RESEND_FROM_NAME' ) ? RESEND_FROM_NAME : 'CarePlus';
+	} );
+}
+
+/**
  * Custom favicon (the CarePlus plus-mark) -- SVG for browsers that support
  * it, PNG/ICO fallbacks for the rest, so nothing shows a default WordPress
  * icon or a missing-favicon glyph.
