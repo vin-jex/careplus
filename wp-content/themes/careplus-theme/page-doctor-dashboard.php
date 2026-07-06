@@ -130,7 +130,7 @@ get_header( 'app' ); ?>
 						<thead><tr><th>Day</th><th>Start Time</th><th>End Time</th></tr></thead>
 						<tbody>
 							<?php foreach ( $weekdays as $number => $label ) :
-								$row = $availability[ $number ] ?? null;
+								$row = $availability['schedule'][ $number ] ?? null;
 								?>
 								<tr>
 									<td><?php echo esc_html( $label ); ?></td>

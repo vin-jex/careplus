@@ -36,30 +36,38 @@ add_filter( 'show_admin_bar', '__return_false' );
 
 /**
  * Route wp_mail() (password resets, appointment notifications) through
- * Resend's SMTP relay. Both InfinityFree and local dev block/no-op plain
- * PHP mail(), so without this nothing ever gets delivered. Credentials come
- * from constants defined in wp-config.php (RESEND_API_KEY/FROM_EMAIL/FROM_NAME);
- * if they're not set (e.g. not configured yet on this environment), leave
- * wp_mail() alone rather than breaking it.
+ * Resend's HTTP API instead of SMTP. Shared hosts (InfinityFree included)
+ * routinely block outbound mail ports (25/465/587) but always allow
+ * outbound HTTPS since the site itself depends on it, so the API is the
+ * reliable option here. Credentials come from constants defined in
+ * wp-config.php (RESEND_API_KEY/FROM_EMAIL/FROM_NAME); if they're not set
+ * (e.g. not configured yet on this environment), leave wp_mail() alone.
  */
 if ( defined( 'RESEND_API_KEY' ) && defined( 'RESEND_FROM_EMAIL' ) ) {
-	add_action( 'phpmailer_init', function ( $phpmailer ) {
-		$phpmailer->isSMTP();
-		$phpmailer->Host       = 'smtp.resend.com';
-		$phpmailer->Port       = 465;
-		$phpmailer->SMTPAuth   = true;
-		$phpmailer->SMTPSecure = 'ssl';
-		$phpmailer->Username   = 'resend';
-		$phpmailer->Password   = RESEND_API_KEY;
-		$phpmailer->setFrom( RESEND_FROM_EMAIL, defined( 'RESEND_FROM_NAME' ) ? RESEND_FROM_NAME : 'CarePlus' );
-	} );
+	add_filter( 'pre_wp_mail', function ( $return, $atts ) {
+		$to = is_array( $atts['to'] ) ? $atts['to'] : array( $atts['to'] );
+		$from_name = defined( 'RESEND_FROM_NAME' ) ? RESEND_FROM_NAME : 'CarePlus';
 
-	add_filter( 'wp_mail_from', function () {
-		return RESEND_FROM_EMAIL;
-	} );
-	add_filter( 'wp_mail_from_name', function () {
-		return defined( 'RESEND_FROM_NAME' ) ? RESEND_FROM_NAME : 'CarePlus';
-	} );
+		$response = wp_remote_post( 'https://api.resend.com/emails', array(
+			'timeout' => 15,
+			'headers' => array(
+				'Authorization' => 'Bearer ' . RESEND_API_KEY,
+				'Content-Type'  => 'application/json',
+			),
+			'body' => wp_json_encode( array(
+				'from'    => $from_name . ' <' . RESEND_FROM_EMAIL . '>',
+				'to'      => $to,
+				'subject' => $atts['subject'],
+				'text'    => $atts['message'],
+			) ),
+		) );
+
+		if ( is_wp_error( $response ) ) {
+			return false;
+		}
+		$code = wp_remote_retrieve_response_code( $response );
+		return $code >= 200 && $code < 300;
+	}, 10, 2 );
 }
 
 /**
