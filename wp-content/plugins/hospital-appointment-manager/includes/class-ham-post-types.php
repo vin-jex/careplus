@@ -104,7 +104,7 @@ class HAM_Post_Types {
 							</option>
 						<?php endforeach; ?>
 					</select>
-					<p class="description">The WordPress account (role: Doctor) this profile belongs to. Lets the doctor log in to manage availability and see appointments.</p>
+					<p class="description">The WordPress account (role: Doctor) this profile belongs to. Lets the doctor log in to manage availability and see appointments. Leave as "- None -" and just fill in the Email field above to have a login account created automatically when you save.</p>
 				</td>
 			</tr>
 		</table>
@@ -121,11 +121,61 @@ class HAM_Post_Types {
 		if ( ! current_user_can( 'edit_post', $post_id ) ) {
 			return;
 		}
-		update_post_meta( $post_id, '_ham_email', sanitize_email( $_POST['ham_email'] ?? '' ) );
+		$email = sanitize_email( $_POST['ham_email'] ?? '' );
+		update_post_meta( $post_id, '_ham_email', $email );
 		update_post_meta( $post_id, '_ham_phone', sanitize_text_field( $_POST['ham_phone'] ?? '' ) );
 		update_post_meta( $post_id, '_ham_qualification', sanitize_text_field( $_POST['ham_qualification'] ?? '' ) );
 		update_post_meta( $post_id, '_ham_specialty', sanitize_text_field( $_POST['ham_specialty'] ?? '' ) );
-		update_post_meta( $post_id, '_ham_user_id', absint( $_POST['ham_user_id'] ?? 0 ) );
+
+		$selected_user_id = absint( $_POST['ham_user_id'] ?? 0 );
+		$name             = sanitize_text_field( $_POST['post_title'] ?? get_the_title( $post_id ) );
+		$user_id          = self::ensure_doctor_user( $email, $selected_user_id, $name );
+		update_post_meta( $post_id, '_ham_user_id', $user_id );
+	}
+
+	/**
+	 * Resolve the WP User a doctor profile should be linked to. If the admin
+	 * explicitly picked an existing account, use that. Otherwise, if there's
+	 * an email, either reuse a matching account or create a new one with the
+	 * `doctor` role -- so adding a doctor profile in wp-admin is enough on
+	 * its own to give that doctor a working login, without a separate trip
+	 * to Users > Add New.
+	 */
+	public static function ensure_doctor_user( $email, $selected_user_id, $display_name ) {
+		if ( $selected_user_id ) {
+			return $selected_user_id;
+		}
+		if ( ! $email || ! is_email( $email ) ) {
+			return 0;
+		}
+
+		$existing = get_user_by( 'email', $email );
+		if ( $existing ) {
+			if ( ! in_array( 'doctor', $existing->roles, true ) ) {
+				$existing->add_role( 'doctor' );
+			}
+			return $existing->ID;
+		}
+
+		$username = sanitize_user( $email, true );
+		if ( username_exists( $username ) ) {
+			$username = sanitize_user( $email . '-' . wp_generate_password( 4, false ), true );
+		}
+
+		$new_user_id = wp_insert_user( array(
+			'user_login'   => $username,
+			'user_email'   => $email,
+			'user_pass'    => wp_generate_password( 20 ),
+			'display_name' => $display_name,
+			'role'         => 'doctor',
+		) );
+		if ( is_wp_error( $new_user_id ) ) {
+			return 0;
+		}
+
+		wp_new_user_notification( $new_user_id, null, 'user' );
+
+		return $new_user_id;
 	}
 
 	/** Doctor profile linked to a WP user account, or null. */

@@ -397,9 +397,15 @@ class HAM_REST {
 				update_post_meta( $id, $key, $value );
 			}
 		}
-		if ( null !== $request->get_param( 'user_id' ) ) {
-			update_post_meta( $id, '_ham_user_id', absint( $request->get_param( 'user_id' ) ) );
-		}
+		$selected_user_id = null !== $request->get_param( 'user_id' )
+			? absint( $request->get_param( 'user_id' ) )
+			: (int) get_post_meta( $id, '_ham_user_id', true );
+		$email    = null !== $request->get_param( 'email' )
+			? sanitize_email( (string) $request->get_param( 'email' ) )
+			: get_post_meta( $id, '_ham_email', true );
+		$user_id  = HAM_Post_Types::ensure_doctor_user( $email, $selected_user_id, get_the_title( $id ) );
+		update_post_meta( $id, '_ham_user_id', $user_id );
+
 		if ( null !== $request->get_param( 'departments' ) ) {
 			$term_ids = array_map( 'absint', (array) $request->get_param( 'departments' ) );
 			wp_set_post_terms( $id, $term_ids, 'ham_department' );
