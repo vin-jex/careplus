@@ -130,6 +130,23 @@ add_action( 'admin_post_careplus_mail_debug', function () {
 	if ( $captured_error ) {
 		echo "wp_mail_failed error: " . $captured_error->get_error_message() . "\n";
 	}
+
+	$login = sanitize_text_field( wp_unslash( $_GET['login'] ?? '' ) );
+	if ( $login ) {
+		echo "\n--- now via retrieve_password('" . esc_html( $login ) . "') ---\n";
+		$captured_error = null;
+		$reset_result   = retrieve_password( $login );
+		if ( is_wp_error( $reset_result ) ) {
+			echo "retrieve_password() returned WP_Error: " . $reset_result->get_error_message() . "\n";
+		} else {
+			echo 'retrieve_password() returned: ';
+			var_export( $reset_result );
+			echo "\n";
+		}
+		if ( $captured_error ) {
+			echo "wp_mail_failed error: " . $captured_error->get_error_message() . "\n";
+		}
+	}
 	exit;
 } );
 
