@@ -108,6 +108,28 @@ add_action( 'admin_post_careplus_mail_debug', function () {
 		echo "HTTP " . wp_remote_retrieve_response_code( $response ) . "\n";
 		echo wp_remote_retrieve_body( $response );
 	}
+
+	echo "\n--- now via wp_mail() itself ---\n";
+	echo "pre_wp_mail filters registered: ";
+	var_export( has_filter( 'pre_wp_mail' ) );
+	echo "\n";
+
+	$captured_error = null;
+	add_action( 'wp_mail_failed', function ( $error ) use ( &$captured_error ) {
+		$captured_error = $error;
+	} );
+
+	$result = wp_mail(
+		wp_get_current_user()->user_email,
+		'CarePlus wp_mail() debug',
+		'Debug test via the real wp_mail() call path.'
+	);
+	echo 'wp_mail() returned: ';
+	var_export( $result );
+	echo "\n";
+	if ( $captured_error ) {
+		echo "wp_mail_failed error: " . $captured_error->get_error_message() . "\n";
+	}
 	exit;
 } );
 
