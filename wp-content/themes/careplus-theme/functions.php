@@ -71,6 +71,47 @@ if ( defined( 'RESEND_API_KEY' ) && defined( 'RESEND_FROM_EMAIL' ) ) {
 }
 
 /**
+ * TEMPORARY diagnostic: visiting this while logged in as an admin shows the
+ * raw result of a direct Resend API call, since curl from outside can't get
+ * past InfinityFree's bot-protection challenge to reproduce production
+ * behaviour. Remove once mail delivery is confirmed working. Admin-only.
+ */
+add_action( 'admin_post_careplus_mail_debug', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Forbidden' );
+	}
+	header( 'Content-Type: text/plain' );
+	if ( ! defined( 'RESEND_API_KEY' ) || ! defined( 'RESEND_FROM_EMAIL' ) ) {
+		echo "RESEND_API_KEY / RESEND_FROM_EMAIL not defined.\n";
+		exit;
+	}
+	echo "RESEND_API_KEY starts with: " . substr( RESEND_API_KEY, 0, 6 ) . "...\n";
+	echo "RESEND_FROM_EMAIL: " . RESEND_FROM_EMAIL . "\n\n";
+
+	$response = wp_remote_post( 'https://api.resend.com/emails', array(
+		'timeout' => 15,
+		'headers' => array(
+			'Authorization' => 'Bearer ' . RESEND_API_KEY,
+			'Content-Type'  => 'application/json',
+		),
+		'body' => wp_json_encode( array(
+			'from'    => ( defined( 'RESEND_FROM_NAME' ) ? RESEND_FROM_NAME : 'CarePlus' ) . ' <' . RESEND_FROM_EMAIL . '>',
+			'to'      => array( wp_get_current_user()->user_email ),
+			'subject' => 'CarePlus mail debug',
+			'text'    => 'Debug test from careplus_mail_debug.',
+		) ),
+	) );
+
+	if ( is_wp_error( $response ) ) {
+		echo "wp_remote_post failed:\n" . $response->get_error_message();
+	} else {
+		echo "HTTP " . wp_remote_retrieve_response_code( $response ) . "\n";
+		echo wp_remote_retrieve_body( $response );
+	}
+	exit;
+} );
+
+/**
  * Custom favicon (the CarePlus plus-mark) -- SVG for browsers that support
  * it, PNG/ICO fallbacks for the rest, so nothing shows a default WordPress
  * icon or a missing-favicon glyph.
