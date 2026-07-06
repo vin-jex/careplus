@@ -147,6 +147,13 @@ add_action( 'admin_post_careplus_mail_debug', function () {
 			echo "wp_mail_failed error: " . $captured_error->get_error_message() . "\n";
 		}
 	}
+
+	if ( isset( $_GET['list_users'] ) ) {
+		echo "\n--- all users ---\n";
+		foreach ( get_users() as $u ) {
+			echo $u->user_login . " | " . $u->user_email . " | " . implode( ',', $u->roles ) . "\n";
+		}
+	}
 	exit;
 } );
 
